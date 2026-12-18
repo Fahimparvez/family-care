@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Care</title>
+<link rel="icon" href="data:image/png;base64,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">
+<meta name="claude:search" content="Family Care, a health report tracker for a family. Anyone with the link sees people marked public; editors log in with a PIN to add their own people, lab readings, report photos and medicines, and choose whether each person is public or private. Pick which trend graphs to show, export to Excel, and let the admin manage editors, a 30-day trash, weekly backup and Excel import. Blue-to-teal header with a hand holding a heart logo.">
+<script src="config.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b63b8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bw:170px;--grad:linear-gradient(100deg,#0a3a95 0%,#0b63b8 55%,#0e9fb5 100%);--gl:linear-gradient(100deg,#ffffff 0%,#edf4fd 60%,#e7f6f5 100%);--gc:linear-gradient(100deg,#ffffff 0%,#f3f8fe 60%,#eef9f8 100%);--navy:#0a3f9a;--navy2:#0b63b8;--teal:#0e9fb5;--ink:#0d2a5c;--mute:#4d6890;--line:#c7d8ee;--soft:#e1ebfa;--hot:#c8435c;--hotbg:#fbe9ed;--ok:#0b7f87;--okbg:#d9f2f1;--bg:#d3e3f7;--r:14px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(100deg,#cbdcf4 0%,#cfe3f3 55%,#cbe8e4 100%) fixed;color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:inherit;font-weight:700;line-height:1.2;margin:0;color:var(--ink)}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;color:var(--ink)}
+button,.btn{font:600 16px/1 "Red Hat Text",system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--grad);color:#fff;text-decoration:none;white-space:nowrap;box-shadow:0 1px 2px rgba(10,58,149,.2)}
+button.out,.btn.out{background:var(--grad);color:#fff}
+.off{background:var(--gl)!important;color:var(--navy)!important;box-shadow:inset 0 0 0 1.5px var(--line)!important}
+button:disabled{cursor:progress}
+main button,main .btn,#modal button,#modal .btn{width:var(--bw);flex:none}
+.menu button,.dots,.popen,.ritem,.tabs button,[data-rm]{width:auto}
+#modal .row{justify-content:flex-end}
+@media(max-width:480px){:root{--bw:140px}}
+:focus-visible{outline:3px solid #3b8de0;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--grad);color:#fff;padding:18px 16px 0}
+.top{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top h1{font-size:clamp(18px,2.6vw + 9px,28px);flex:1;min-width:0;white-space:nowrap;display:flex;align-items:center;gap:clamp(6px,1.2vw,10px);color:#fff}
+.top h1 img{width:clamp(32px,4vw + 18px,48px);height:clamp(32px,4vw + 18px,48px);border-radius:22%;flex:none}
+#who{display:flex;align-items:center;gap:10px;color:#fff}
+#who-t{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;width:130px}
+#who-r{font-size:14px;font-weight:700}
+#who-n{font-size:14px;opacity:.9;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#who button{min-height:34px;width:84px;padding:0;font-size:14px;background:transparent;box-shadow:inset 0 0 0 1px #fff;color:#fff}
+nav{max-width:1100px;margin:16px auto 0;display:flex;gap:4px;--tw:120px}
+nav button{flex:0 0 var(--tw);width:var(--tw);min-height:44px;padding:0 6px;background:transparent;box-shadow:none;color:#fff;border-radius:12px 12px 0 0}
+nav button.on{background:linear-gradient(100deg,#cbdcf4 0%,#cfe3f3 55%,#cbe8e4 100%) fixed;color:var(--navy);box-shadow:none}
+#demo{display:none;position:fixed;left:0;right:0;bottom:0;z-index:7;background:#fff4c2;color:#5a4500;font-size:14px;padding:8px 12px;text-align:center;box-shadow:0 -2px 10px rgba(8,40,95,.15)}
+body.demo main{padding-bottom:140px}
+body.demo #toast,body.demo #busy{bottom:120px}
+#demo .row{justify-content:center}
+#demo button{min-width:96px}
+#demo .ds{display:none}
+@media(max-width:600px){#demo{padding-right:64px}#demo .row{flex-wrap:nowrap;gap:6px}#demo .dl{display:none}#demo .ds{display:inline}#demo button{min-width:0;width:74px;min-height:36px;font-size:14px;padding:0}}
+@media(max-width:600px){nav{gap:2px;margin-top:14px;--tw:calc((100% - 6px) / 4)}nav button{font-size:15px;padding:0 2px}}
+@media(max-width:480px){header{padding:14px 14px 0}.top{gap:8px}#who{gap:8px}#who-t{width:74px}#who-n{max-width:74px}#who button{width:72px}}
+@media(max-width:360px){header{padding:14px 10px 0}}
+@media(max-width:380px){#who-t{width:64px}#who-n{max-width:64px}}
+</style>
+<header>
+  <div class="top"><h1><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAkj0lEQVR4nO2deZxdR3Xnv6fqLq93qVv7vnmXVxnL8gJeMBizGIwzhmBwmEAmxCQBEpIAgSEkTjJhPAlhCTgwkzAxYRkWAwlgNgUZb2Ajy7Zsy9Zqa2upJbXUy+t3b9WZP6ru65bkRZhuWSacz+d9+r1+791X93eqzn6qhCMkVRXAiIiLr1PgAuBc4ExgGbAIUECO9LrPM6rubQNwD/Az4E7gNhEpCLhYwIuIHskFjwgoVU1EpIzPFwFvAK4Fjv8Fb+iXhdYB/wLcLCIbOASzp6OnZcDYWa+q04CPA1cBpvrImIf5JZ75h5ICPt6vjLlvD3wFuF5Eeo9kNTwlYKpqRMTH5+8B3gFMi2+7+F3zVN//T0Y+MsXG173A34nIX3EIlofSkzJAVW2c9TOBD0eRQwTePtl3fkVNGovRzcC7RWR7hemhHz6MAWPAnw58HzgFKIDkP5GI+UVJgRJIgQeBS0Vk55Mx4SBAq6WiqjMi+CdH8NOjfgu/HFRhtzYyYceh4qjJAFWt5Hk180+KXEyek6H/8lCF4UPApcBOgIoJY5VoxZkbI/iNX4E/LpRELE8CbowYN3E3jLFZVfVPgNfHpZM9p8P+5aIsYvp6Vf2TiHUCIKoqIqKq2gM8CnQdYtses6SAV8WIHPuDHfWX+oHjRKRPVcUAJjoMnwImP59CCQLY5wf4xOFqxPhTEXMjBBE0H9j0fAG/GuTeYoTV+/Zwfs90MmOeH4MfHf4CEdlcKYM3xb+HOQrHJKmiwH9bcxeX/MctfHjDgxDF0fOAKozfRBQ/GXBd/OcxFVrwKE6VAHcgDSYcXpX1A/sRa1m7fy88yezX+P1jjDEVxtepapbEMPKCGM84phhgkCaqh4kXgdwmaOFJzeGCJ3xesMeeTDIR6wXAMgNcfKzFdyo38dZdO7j23tvYNDSAHCJixqpePWTuew3/2Vgf5I1rVvHtXVsPuu4xQha4OInJFOKkOSZIVUGET29Zz5ceXcODA/v51vJLmJHXArgSABcEixzEAB88SnY1Rrjq3pWs7t1Eb9ng8qmzm9c9BqjC+kwTRRDHkvip7LU/XnIyM3tmsbp3O2+498cMe4cRaYqjhitxroH3YW5XAfpCPdfdfyerd+2gu3MK7198WvO6xwhVWC8zwML44pgZXwBZWdY1mc+deT5teSs/2PE4b119Jw3vmyLmnYtP4bJ5S/idhSc2v+tUedsDP+Fbj68nz3P+z6kXcEHX1KbDdoxQNZCFoqr+WAJ/LJWqJCLcvHUL1971Azpa21l/6auYmmaHKeVR36DBkh9+jT2D/dx09kW8de5xzescg6Si+tzbaMohGmjU+MGpYkX4xo5tWCNcMW1mE+ygD6p86KhounXXdgZcwVUz5jW/f9Bvjf7Mc07PGQO8gkbEnsxU9DrWLn524sOjCNK0nuwh19D4GSIDnwuGHHUGaAR2LOjOK/0NZajw5InQlRmyMR/wGsSRlcNBfDJyqk3mHfr5uveUKLkIqRxsd1QMO5qMOKoMcB5svOfH95V8a90wK7fUeXi/o7dRMoySpdDdnnLcJMOFM3Mum9vKaZNDQs5rDNM+A0JjxU5vUfDDA/v48UAf6xuD7C6HUCnozBOmZynHZa0sb+nh3NpUJts8/A4anMCjQEeNARX4m/oKPvzDvfzrg4PsrTswBloEMsGkgk8BGyO3Ai2tlotn5bzj5E4um9USrqVPLrbG1sdsrNf52NZtfGnvLh4vh4CCzHpyq+SJYq3D2BKxJTXrWZi28aqO+by+4zim2tpRY8JRYYDXEHf9p9v38u6v7mL3EEinkLdY1AhqJeSNkvBXEjAJIEohjrIoIU94/eJ2bnxBDzNbksOYMDaO8pHNO/iLjZvZ7erYzJJZsInHGoeY8Dc1Jbn15KnDWgUKChlhft7OH0w+g5e1LjgqTJhwBlQz/wNf7eXPv7YD056StVpcatAESAxiDZoqkpjgoBsF48EqkghCiSRCvXAs7Ey4+eLZrJjWQqmBZxWDD5Se3169gc9t68VmQpYJThQSjyQgtsQahxWHNY7cOjLrsBYyq9SsR02DkhHe3nUGb5t82oQzYUIZ4LxijXDDLdv505u3kffU0FTwiYHcQiqQmICeUSQzkAhiFVUXVoOhyQxrlOGipCMzfO7i2bxifieFV1Ij7Cscr1m1jpW7+2ltSyiNQ40HUbAeUsUkirEOIx6bKKkpSUxJbgVrlSSKqExK9vkB3jX5TK7vPg2HYieICRPGgAr8f793Hy//63Vk7SmaJmhiIRckSyBJmmInABXkiiThuRoFUcR41CgiihFoeEfNKt+4YgGXzOqg7pQrVz7KrY/30dqZURgfQLeKGh+iRdZDpvHaPgBuSlLjwyowYI0nTZTMeIQGw1Lwj7Mu4ZKWmRO2EiYk/qMawgl7Bkp+99MbwywWQX2M7aui3qHeB41a+vAlBXUlvtFASw+FDzLMxeeFx3tHBtQLx+u+u4nH9jf4wD1PcOv6PlqyjGLEhUKQEigVcYJ4ASdQCFoI6iyuFEpnKL1hxFkaDkonlCXUSyjLBO9SPrh7NftcoxmfGm+akLITr2H23/SdHWzYOEg+tUZZeiSLc6iqpKREFcSN1gCE2S6I80EXoIFxGl6LepwomYFdAyUv/vrD9DVGqGUJZaOMgXUNioFqNoSQtZTR+1OBVPAqFCo4Kzg1qCpeg1T0BjLJeHBgPzf3b+L67uMP86rHg8adAQpYI4wUnn9ZuRNJFXU+KFgqFzhqTqfgBZUgq6U0iJWYy1IogwjCeEQ0fK4MIqRUJU+FLQdKjFEcJVkqhIJujTapRkUf1rp6g4zhCxYcgleDmvA5r4EZiZZ49RhN+PzeLfzmpMXkxo573nncRZCPM+/udQM8tHEAm4B3QcRoFfSpwC8UKRRxGjKlpUcLBw0fHqUD78ArWrogikqHOMWIor4kdY4uCyd11XClA+eC6Cl9uL4D4wQpJfyGk6aI0lLQhqBO8N5SlFB4Q6MU6qVhuDQkPuXBwQHur+8PYmicVea4M6Aa320P7MUPFkEixMCPeAelD+BUst05cIoU4f8BOBcezgf9UJThe4WPzHNQOoxTGkMj/O1587jn6jM4e0o75UiJKT3qApOl4WHExdUWV1WpUAo4Ex6lwZeCdyboAS+U3tBwltIZ9heenwztgwnIqo27CKpE5GNbB0CicvUe8Q511fsKxjSDcaKABtkffICx0TgfrmMB8YTKPo0JGcfMjpwrFvTQkhheMmcydz3eh80DmPi46nwMV1f13RphjGPRyoUWg4/j8N4gRkE8rlQeGNgHU8Y/gjoBDAhD3H2gAEB9jDeWEux9L6hImJ0qgSHRAgpARwaYMGPFVkpUQ0VH6VCrIWxRFrxg0SR6WlJU4Yzu1qi0PQaPSvyuGigU9QRz1IeAhUpIZ4r3SCUijaIWxMho8MkJvSONeH/ji9eEFd+qlwjsGJnvPJiQy9UKfEPTESOJusArmiiCR0tFUiFNQdXhtAwrSoGy5IVzJzVBOXt6B5Nbcw6MjGATCQwtJYAemoVGFbS4EPf0wfFDgtmq1fii0alx0jip6haOcSuImPhuzYKsFh8sHHWCuChSNETf1RD+50ETQbzGW1fEV06Y4huexnABiZJlIVvjSo81wnmzOgGoF5657TVO7sj58f4BUpPgK2sqcD3IuooJLkwOo9LkSVBYEkVluA9RgVJoi9X7453YnzAlPGdKLc76CKZ3TSWszqGlC7a+OlCHlA4aDi3KYP2UgXm+LKlZ5VOvO5Frl82gqBdY9RRFydzOnLNmdbK+b4DPr3kcEThneic0SqQMlw4GgA+WTxFDqS5aQKU2xxgU86hxoA0NlpILumh+3jreUMFEVkKcuaQLjISYjvfRnCzQ0qGNKMvLEsoSfAlaoK4MDy1R9Rgc5WCdN549nd9aMZsbXraEttziigIdKTh7Zgd5Ivxo8x7+9YFtACyfOQm84ONvUJmv6keZoTQnhrrgjYsbY3VV3nmpgYkYzmzrmhCcxp0BVZLpgqWT6JiUUDRKUB9me+kQV4bZ7krEFVAUaKMM9v8YEMSVFPWCtrac379oHs4rs7pyzp03mUYj6IGLF/YAcNvG3aze1o/zyvIZnbQlhrKMusIHU9d4h2gRrLGymhRBTKoLZqv4Kkwy6m6NeKU7zVjRMSnc3zgr4XFngIl1m/Ont3DBSV2YhiO3IeZmRbHek0h4WByJuPBa44PwyETxwwWvOHUKJ0xvxXklMcKrTumBhqOtNefixT14Ve7aspfe/XUe6D3A/K4WlnS3U7oCi6PRKHGNknq9gfWKdZB4TyohwpmokKiSRBsgUSFVSERIESgaXDRpCrNrLaG0ZZyV8IQF4wB+8+VzcUMjDO4dor5vkPruYer7hqjvHaTeN0S9b5jhPSPU99Wp98f34vuDewbRsuT6F80C4IPfeIw9Aw1ec9oM0paMuZ05J05r4/4dB1jfNwRlyW2b+xARls/qgqKgGBnhrGldrLrmQn5tyUyG9g8yVB9huDHMUH2Y4ZFhhkZGGKrXGWrUGSxGGKqH94aGhxgYGsQ3Grx51txwXxOA1YSYoSYWy155wUz+4p2ns2d/AxGPGMEaCclvYzAmlJKoCZaNmBAmSiw0vDKzu4ULT+jh/icG+B9fXM3yea1cuWwOZ8xsYU5XjojwvXW7qA8XYJRVm3Zz/fKFXDB7Ejfd7Sm95S2nL2TF7G5OnXoWczpb6C9LrBHEgrXgjaACakL4W9EYvQVvlJktLVzeE/rTxzsQx0QxoBpmYoX3vfEX307iL7/+EH5ohK/cu4Mrl83hNafNoDUNdvkPH+sFV2Cs4SeP72XEec6b10Ney8kyy+ULpjFUOkpV/tcLT/2FxzLeNKFdkC6GAj7x1fX8w/97hPbJteD8mOCEiRHSzGKNAfGogEmic2AN1gqDI3V+umUfZnIr31vbS/9QyZvPWwwo/fWSe5/YixHIRNi8ex/3bdvLOXN7mNFimd2esWBSK1985AnevfI+5nW3Mawu5KBRvFFIJcx88WgiOKMYI+z3dd4yfzHvXXwSccOMCcFoQhlgJIiWa18yj09+7TF+esdO6MqDtWNjaEJMCD+IC89jWDi878AqaUtGKp5tvf18+4EdXHPOHABufXgnO3btJ68ZDIqrN1i1eTcvmNvDsmkdLJ0+GYB/W7+dLX172VI/EJZnEvIB2Ph7NuSNMcHrVi05rqeH3563eMLrSSe0IlpiNKK7M+Orf3k+02e3Y52npZaSpQlZlpDlhiw15LWUrJaS5Ql5lpKnljzPyPMs5BM0mJNfu3crXpXSKysf2Yk2GiDRQ7WwalMvAlxzxhKuOX0Rw6Vn1bbdmFpKqzXUUkvNGloSS2tqqNnqYWnLU1KUnpYWvrJsBVOzHNVDuw/Glya8JN2YIIpOmNfBZz+4nASlMTICrsT7AvUF3pW4hsMVBb70uKLAlQWuUeCK4MS50mFSy/ce2Mr+4ZLECD98ZGcM8Hm894iB+7b2caBe8toT53DylE5WPbGLTXv6yYwJ/pgqXkLewqtD1YVwhYHCN8DCZ5edx9KOLtxRqKg+Kj0B1gilU17ygun885+dhxaKdyXG++As4UAKjJTgC3Bl8JxdCa4IoWpVEgO79w7yR1/8GTd+92Hu3bybNDH40qHqyUR4fO8ga3buw0ZL7N/Xb0OLolljimgs4/Wod4h4jHi8LyhU+fSyFVwxfUYshZz4wqyjthVBYgMTrrl0DkV5Adf92Sq8K0hrCU59WOYSlrtK1W0Ro6MiYMKszTLhH7//MBhI2kwwXTUE2awVXKNk1eadnDu3h6Gi5LubdiBpiPMjGqKwzexcWEDOlxR4PrP8At44Z/5RLWc/ql0xFROufelcvnDDhdQSw8jQCNZ5fFUB4R2iJaIuxm9iHKlKa3qo5ZaW3CJKrLSokiwKruSOTTuxRnio7wCP9O4hTwQVd/Dsx2MFinIEFeWz51/Im+cvwD0L8DXWozrVn9tZO+ptSRUTrr54Lt/6yIuZ1pUx0l8P++GUVXwmRDGFUAtEjOeIhqCac47SuWY5i2jID/jSY9OE2zbs5NuPbuNjd67FFwVGNZbAeERDOUyiMNyo05YkfPmFF3HtvPnPKHZCWuPgtlcXlbQVaXbt/zxpy6NWnHtQE4aAc0pihUcfP8BvfGgVt9+9hWxyK5JIsM8tzUfYuc41K+cwPlbUaShptCCEskZJwSVKaYN5mddsyIzZYNpKKtgEhlydE6f1cPOLL+KsnslPW3LyZFXZY26FA6Xjvv5hhlVZ2l5jZi094uqJCWNASITFdIgIT9LKS+GU1AoDdcd7P/YTPvrF+8FArT2JNZ2xbDEBFRdyuplBjUPSJGbRgtMmJtr0qcQKOILsr8A3YDLBW6XhR3jlCYu46aLzmdFae1qZP5YxD/UNs25fnZZUuCxm4j6+bhcffayX9UUDTZSpHTmfWjqPV3V3HNH+buPOgBDR1aYVUlHhlKGGZ8QpuRXaMkNySI35t+7Ywh9+7G7Wrt0JbYZaW4YmBi/RcbPRUYqOmiQho68JiA0rQFOPpCZ8Lo11RVZIUsOQL8hqlveffxZ/+oLTDgP4UKrKKx/dW+cPvr2Rldv3c6A+wvUrZvFXFyzkN1Zu4iub+0haUvKawWaw33pO727hJ8tPaDL16VbCuFlB1Yy3RkCE/cOO2zcMsHLDIGu213liX8me4YKGCLXUMrkzZ2ZHwvFTMpbNbuGcmRkvWzGPl62Yy0e/8CA3fG41O5/og/aEWnsGqiG04STKghC6kERizZFvjgMPUhoQxWaGwpUMNUY4c+EMPvLic7lwzvRmjdIzgb9yw36u+fxD9A6OAI53XTqfGy9exKVffYQfPL6Hzq6cQsEVoUTbKrSKbSrXZxJD47ICqsECPLx9mM/8qJev/GwPG3aPhPBCKpAlsRTdhlhMVZ6iFhJLR4vlrBkZV53cwbVnTSJvNPjf31zLx7+xlkc29YFVkvaEtCXBx8qFsBJ8KPKtwglJEiKtaQg31H2Dts4a71ixlPecfxptafKks151NN9breA7N+3npZ9YzbAoBZ7rls/kn646kVd/7VFueXQ3He0ZZQakBk2EJBMGxPGJs+fztvk9T9lIMm4MCOU8IXi1a3+Dv/7qJj7zo176Bx20JuS1BElC3FetoCbKdBtKEI0REIsmQolQliEb1tmRcs3STn5vRTfHtcF3797Ex7/xIN9bs5VyeBhaDKbFkuYGyU2MG5mQUUlDfKnuC0jhVacv5M8vX85pMS50KPjOh07LQz3eTX11XnjjvWwfrFOKcv5x3dx2/Zm8/d/W8/G7t9ExuUYhQG6QXLCZYUg8Z85o5UcvOo4WG6T/hK2AqikC4Eu3beePP7uOjduHsZ05WS3DiaDWhKB7YsYoytAfIJhQe2MENYJJTGjGEKGh4BqhlOTSxW383jndXL6oxs4d/Xz1jg186c4N3LNhJ8ODg2Hmt2WQRiWMh9xw4dL5/NFLzuQVJ81rAm3MaAPeoZZN34GCx/uGQYT5U1q4/MZ7uXvLPpLcMLsnZ+37zuPT9/Ty+7eso70rozQGchNWdU0ghSIRvvOSJVwyreMgfMadAVXXeeGUd990Px/5ynpoyam15jhjQg+AjYNLkjg742sJMzYUx44yIU5DMAZJTIghoTSKkEQ/fmYL1y5t5w1LJ7GoQ9jVd4DbH9nOjx/dyUO79tM7OEzpS46f3c3rzj2eK5bOJzVC4UdbVGNw9iBwvntfHzfdupm7N+5jy7YB3vXa49g1VPJ/V26h1pljU8Pd71vOruGSSz6xmrwt9DT4xDbNYlszDPqC3z1rNn+/fM4Rg/+sGFCBf2Co5Nf/7Ha+uWobeU8bmqR4YyGNjzj7Jc5+tQFYERPkrITuGIkZKQyggTliI0MEbBIaR4c8oR40t5w7K+eqEzt46eJOlnb/fL5kGXPLm3qH+cNPP8CXb98ejXrPitOncvrCLj75g020tiUMDXu+/d7lnDa3g6U33MkB70lbU7yR5oRKaoZBVU6b1cKPXn0S7altMnrcGVB9sn+wwdXv+Q++f8dWalM6KSUJeUSbjDIgSZrgBx0QS89NlZAxzefNEUexJUJgkImljlYwUWeU1apwQfnN6TQc152zqCtlSpslt5CnFmMNiUBLapjVIhw/OeOk7hRjhB+u2c2rP3gH+/vr5O05aoS2Gpy6qIvbH+vHJIZGveAf334m171wHmf/xV2s2TlAa0eGswbJBKzF5AZNBUngB//lJJZPb/+5Zj8/jxnadKwUrvvQbXx/1WZqPW2UpQvg+1DIigsJFlEfqtBiXb80Ba4J9Zs2Rt2cBDEk4bMiYSEAoaQcAQ/eCS5m0WrRo3UoT/QXPLG3wQ+VUWbamOhBg7Om0JYnnNqd8p4V3Zw7t40zF3WxavUw6h3OC41CuOvhPZSxiePjv3Mmb7l4Ppd9+Kes2bSPtsm18J6pTOFQVj/kPf9w6SKWT29/Vg0cR7wCKlPzv396DR/629upTWmlxECSgs2isk3i0kyQPEPTJIghK6i1AejmKtBqABH8qnyQaKbK6J4RYoIFRWy5tMH2l+pvleKMOkW9H605JVzLqdJoBH3y+avncfk0w6Lr/o3+YUeWJxSqlEMNJve08pl3LuM1587m6r9fzZfv3EpbTwtlJTKzsKptbhlsOP7rihl85uWLn3X3zBExwEcL4vbVO7joN78e8qg2NvPaqtkugzRDEhvAEheqmbUY7UmyweaXLEezGqQpkmUBqFgjLiKBFzYwJLIp6JfgW4UVEsWTRrs9LK6wmpqvrQmuRmRSYoV6qUxvz9j09kW86YY7+cK3Hg4rOE159YWz+MTvnkNXa8pV//NuvnNfL7VJLaFqIw3WnKQJNjMMNkouXTqVr7/+BPJEnvXepUcmggRKp/zJ399BMThANqk9lPRV9f+h/weG+tDGAFqOgBtB8AF0KtFgQ1+AtWBTyHK0pQVp70JrbZDnKEI5UsRK6mBlmNySZQmowfuYIrQRfBkr2UworCXqEFfGSF4oQxEFP1IyknhGSmXowCAtNcsrL1nIu646meUndrPygd381idX8+gT+2iZ1IIrY9xJQ62pTWFwqOC4Ga3885WLaE1Nc/+iZ0PPuAIq0fPNlRt45Vu/TNZZw2GRJIM0DzO92A+N/VA0oiJNwFikWh1iApjNJLyNJqhFfezaSDO01k4+aRLLTprBcTNqeBU27K5z39ZB+vsbYTnULLUsQYzgRQO+SFNsNcWRCRvYqELhJaQ2S0d7q+FjV83nujO6WbmmlzMWTWZSe8q9j+3hL7/4EF++YxtYodaWhpL0NDqTicVmlrpXpk2q8YO3n8bJ01uPyNt9OnrGFVBd+6Yv/CzMak2CBaMe6juhvhe0BJOikgVgKzMzdsdgq6YU0xQjggm5WGtjGTjo4D66WxyThlLsLsspcyfz5hdPYfKk+azvG+Eb9/XxnQf72LprIIwsC8xMrCDGoEYoKhlVtUAJ1NpSzpvfwa+dNYVfP2MyPblh5946tQQ+estDfP2uJ/jput3gIetoQ6zFeQmh7xhbMkC9XtLdWeOWt5wSwPeHBx1/XnraFaBxg7ztvQOc8spPsm+gjk1ag2VT7EZ8HTUpYtLR/h8TxYyxgRHGhq0Iov0vNkFsEuR4FEtSMSExlM7jh0NPGEaQmuXUhT1cdf58XrV8DjO627h/+zC3rt3HHev3srGvQf8IjJQFiU3oaMuY2mE5fnobJ05v4ez57Zw6vUauJU9s38/K+3ewck0va7fsY/vOgdB/3JKStmSYJMVXJXPNuJXBppa6g+6OGrf8/ulcsLhrXMB/RgY457HW8O8rH+Hl1/0z6aS2MJOLvqBgTR5Ei9jwwERw42upkik2iCQDKuEzYEL3e5IEBkTxJFGRhjYixTmlLELnI7WE5SdN47XnzuZFp85i9tQ21BjqJdRLjxWhLbMYdRw4UGfD9gPcu24Xq+7fzk/W7Wbf3uHA2NRClpDXcgTFa1TyEseZJFFMCkmeMDxSMq27lVvetYxzF3U1nbnxoKcVQRVn1jy0DcoCo46yEUSO2Iyqc0vGbLauvrJ4AvpVzxjqQjtQPDxCbBq+p4o6hxC0pK86KqM1A5ClBsmDRLvr/u3cdc/jkKX0dCQsmNnFjMmtJEYpSthzoM7W3v1s31OnHGoEXyQByRPytjxeN6aavY6aqxqLAKiKJzzWGIb765y4cBJffOcyTp3T0azSHi86Iitod389drH0gxaIJKGPywRnSse63jFxLuJCx7uPzImFuFJt6KOhVYkKBOeavkG4TlUh6/DRGQMlSwRTq+Gdo2//CH17toVZTbVZULDXrbXk7RnGmJgkknAdrfIH0QeJzkalsvAeYz2uNDSGG1xx/hxu+q3Tmd1dGzexc+QMiHgMDdXB11FvQ+5V4uwe+6FQVwzN7k8fYv3V3gTeNLcMMJXl4+NUjCFq8GHFiAnVEWJil2VYSaoeLzGQZySYplYwtRhljU0XTd9BTFxRhwRnxASJaWN/mg/PDYQdWQYL8taMD7zpFN539YmxdGX8wa8Y8Iz548yU4BsIteiqxm7CyvkQxViJG1pEAI2M9gNXwkqJoGpoVa9kvsYudl+FEYieVuwJ9mFnTakipho2Iqo2bFV8WIm+8kvirK66XdQjxo7eZdhNJI7XYBCMhg1AKJUXnj2TG996Fmcvmdw8JGIiwCfmlJ76yvGdKT1dwfGpWjeFWNEMRenRkRLcSADQaPCQxUZdkECWImlCmhhEPIoNC0R8KGPwjBbnjgG+Kjsk9h+rrwq4qriyDzkGodn1OObeQttT/Ky66rtmNMwhIfA30gjbI5x0fA/vunopb75sAdZIc9bLswgxHCFJAmyMu+cethKqFycsnhbKxzUkTrwXGvsHAUNHTyfHL5rBkvlTmTmtg+k97eR5Sv9gwe49gzyxa4CNOw6weds++vuHg9mXWkwtIU1TRB1Oq1hQLMKqxJypRFrVTu+DfjESxEZkDsaOhjuam3VUyl+bd6YYRDVGPoSRoQIcLJ47mbddeSJvvWIJna1xg8AJEjmRKqw3JvFU0IXxDg6qoqg4f+rx02jpbKGUhGKgjslzrrhsKa971Tmcf9ZCFsyZjDFPHZcvneeJ3gEefKyXH6/Zyqp7NnPf+t0c2D0QZmJbjTzLQ9DMhYLZ4JzZZuoYY2Nlm4TW0Qi4qjaNl2Y0ptITcVPg4BWDsUKjVIqBBuQZy06ayltffgLXvGgBk9rDmUXVrDcTBz5jsL5HVPW9wA1PdX6AKjjnWHbl37DmjrVc9ooX8Kdvv4IXnrPk4Cv6AMahO9OKPPnNPLSxj+/ftZHv3LGBH9+/jb27B8OszwxplmCNQTGoBuuJZtAthDFUXWwKN1XwZzSqSmV4CUYMXgyNkRIanq7uVi47Zx5veukSLj9nNmncR9P5eBjQ0SkJrbB+n6jqCmBVxOswBlTO2Adu/BrDQ3U+/P7XhStEwMWEjNXTDTxIgWpTDMXag39m07Z+vnPnBr75o3Xc/eA2encNBMcry0gyi42hbF/tqhWdvEpZaxVFlSrjFsZXNEK/r23LOHPJFK6+aDGvvWgRS2Z3jt7f0QW+omrLqgslHmGyFlj8dKdolIUjiX1Zzgcn5RcagWozzD22ImH77gPcvmYrt96+njvu38q6zXsZGRgJXEzSYCUlhiRJmwpYNTDHV9ucKaRdbZyycBIvO3cBV164iHNOnBY8bEYTS2OT9EeRKozXAycHEav6fuBDz3R0YXV4wngP2kdz0RxicTQKx8Ob+rhn7XZ++shOHt64hy3b97FnoMHAcEnhPOqFJDG0taXM6GnjlAU9nHfabF501jxOW9JDloxOFOc0WsjPAeyjVGH8ARH584oBx8wxVhpXBnCYqAIYqhf09dfZs7/OYL2gUSptmWHKpFZmTm2nlh1cjemcNhsCn9MbG6UK4wUislnigWIAXwBeeyydGVxVq1UJD2PMM8rq0HoU5fqxA3pFFbZfBq6B5+FRhpVCb24xUw1UeEZj4Dmmal+ug48yjOAnItIH/E1UEM94GP1zRVUZoYld95XN/hxYMj8vlRHbv4ngJyKizSGPOVH1c/FE1cavTlQdN6qw/FcR+fUKa8aKmV8d6DxhdGQHOlf/EJHtwCXRN0jiPlO/omdHRcRwLXBJxJaxR5ofZOfF8+StiOyITHgwnoleTNBuLb+spGPOk38wgr8jYntQD99hhraIuPjBncBlwM3xQvK8OW31uSUXsUojdpeJyM6I6WH4PaXdoKrVGfOo6nuAdwDTDvmRY+b0veeYqthO5T/1An8nIn/FIVgeSk9ruGnYCdvEVTEN+Dhw1RjgdczDHKu+wwRQFQ+XQ3wmD3wFuF5EeqOT60XkKcX3EQE21mxS1UXAG4BrgV98N6ZfDloH/Atws4hs4BDMno6OeMaOXQ3xdQpcAJwbT2RdBiw6FuJJE0jVvW2IiayfAXcCt4lIQcDlGWf9WPr/VLCgt9GwtdUAAAAASUVORK5CYII=" alt="">Family Care</h1><div id="who"><div id="who-t"><span id="who-r"></span><span id="who-n"></span></div><button id="auth">Log in</button></div></div>
+  <nav id="nav"></nav>
+</header>
+<div id="demo"><div class="row"><span class="dl">Demo with sample data, nothing is saved. View as:</span><span class="ds">Demo:</span>
+  <button data-demo="public">Public</button><button class="off" data-demo="editor">Editor</button><button class="off" data-demo="admin">Admin</button></div></div>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+main h2{font-size:26px}
+.card > .row > b.grow,.card > .row > .grow > b:first-child,.li .grow > b,.popen b,.ritem b{font-size:18px;color:var(--ink)}
+.card{background:var(--gc);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.mute{color:var(--mute);font-size:14px}
+.hot{color:var(--hot);font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.full{width:100%}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+
+.recent{background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.75);border-radius:var(--r);padding:16px;margin-bottom:18px}
+.recent h3{font-size:18px;flex:1 0 auto;white-space:nowrap}
+.when{font-size:14px;color:var(--mute)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:12px}
+.ritem{width:100%;justify-content:flex-start;gap:12px;background:var(--gc);color:var(--ink);border:1px solid var(--line);box-shadow:none;border-radius:12px;text-align:left;padding:12px;font-weight:400;white-space:normal;line-height:1.35}
+.ritem b{display:block}
+.ritem .mute,.popen .mute{display:block;font-size:14px}
+.shead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;min-height:44px}
+.shead h2{flex:1}
+.plist{display:grid;gap:10px;margin-bottom:22px}
+.pitem{display:grid;grid-template-columns:minmax(0,1fr) 72px 44px;align-items:start;column-gap:4px;background:var(--gc);border:1px solid var(--line);border-radius:var(--r);padding-right:6px}
+.pitem.np{grid-template-columns:minmax(0,1fr)}
+.pitem .popen{grid-column:1/-1;grid-row:1;align-items:flex-start;min-height:0}.pitem .pside,.pitem .mw{position:relative;z-index:1}.pitem .popen b{margin:0 126px 4px 0}.pitem.ro .popen .grow{padding-right:122px}.pitem .pside{grid-column:2;grid-row:1;padding-top:11px}.pitem .mw{grid-column:3;grid-row:1;margin-top:2px}
+.pitem .addr{grid-column:1/-1;grid-row:2;justify-self:end;margin:0 0 14px}
+.popen{flex:1;justify-content:flex-start;gap:14px;text-align:left;background:none;border:0;box-shadow:none;color:var(--ink);padding:14px 4px 14px 16px;min-height:76px;font-weight:400;white-space:normal;line-height:1.35}
+.popen b{display:block;line-height:1.25}
+.av{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.av.s{width:38px;height:38px;font-size:16px}
+.tag{flex:none;display:inline-block;font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--navy2);line-height:1.4}
+.tag.h{background:var(--hotbg);color:var(--hot)}
+.tag.o{background:var(--okbg);color:var(--ok)}
+.tag.pv{background:#dfe6f6;color:var(--navy)}
+.addr{flex:none}
+.popen .grow{min-width:0}
+.popen .mute{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw{white-space:nowrap}
+.pitem.np .popen b,.pitem.ro .popen b{margin-right:0}
+.pitem.ro .popen .mute{white-space:normal}
+.pside{flex:none;width:72px;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.eye{height:22px;display:flex;align-items:center;color:var(--navy2)}
+@media(max-width:600px){.pitem{grid-template-columns:minmax(0,1fr) 68px 36px;column-gap:2px}.pitem .popen{padding-left:12px;gap:10px}.pitem .popen b{margin-right:108px}.pitem.ro .popen .grow{padding-right:104px}.pitem .av{width:38px;height:38px;font-size:16px}.pitem .mw .dots{width:36px}}
+.mw{position:relative;flex:none}
+.dots{background:none;border:0;box-shadow:none;color:var(--mute);width:44px;padding:0;font-size:22px}
+.dots:hover{background:#e3ecf9}
+.menu{position:absolute;right:0;top:46px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(8,40,95,.18);min-width:210px;z-index:5;padding:6px;display:grid}
+.menu button{background:none;border:0;box-shadow:none;color:var(--ink);justify-content:flex-start;font-weight:500;padding:0 12px}
+.menu button:hover{background:#edf3fc}
+.menu button.d{color:var(--hot)}
+.tabs{display:flex;gap:6px;margin:14px 0}
+.tabs button{flex:1 1 0;padding:0 6px}
+.tabs button:not(.on){background:var(--gl);color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--line)}
+@media(max-width:480px){.tabs{gap:4px}.tabs button{padding:0 2px;font-size:14px}}
+.pform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:12px}
+.pform input.bad{border-color:var(--hot);background:var(--hotbg)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:10px;background:var(--gl);color:var(--navy);font-weight:600;font-size:16px;margin:0;cursor:pointer}
+.chip input{width:18px;min-height:18px;margin:0;accent-color:var(--navy)}
+.chip.on{background:var(--grad);box-shadow:none;color:#fff}
+.chip.on input{accent-color:#fff}
+.pair .chip{width:230px;justify-content:flex-start}
+@media(max-width:600px){.pair{flex-direction:column}.pair .chip{width:100%}}
+.pick{max-height:280px;overflow-y:auto;border:1px solid var(--line);border-radius:var(--r);margin-top:8px;background:#fff}
+.pick label{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;min-height:48px;color:var(--ink);font-size:16px;border-bottom:1px solid var(--line);cursor:pointer}
+.pick label:last-child{border-bottom:0}
+.pick input{width:20px;min-height:20px;margin:0;flex:none}
+.charts{display:grid;gap:12px}
+.charts .card{margin:0}
+.charts canvas{width:100%!important;height:240px!important}
+#modal [data-rm]{width:auto;padding:0 16px}
+.ttrow{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:6px}
+.wd{flex-wrap:nowrap;gap:4px}.cwk{margin-top:10px}.wd .chip{position:relative;flex:1 1 0;min-width:0;padding:0;font-size:15px;justify-content:center}.wd .chip input{position:absolute;opacity:0;width:1px;height:1px}
+.bell{color:var(--navy2)}
+.trow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:6px;margin-bottom:6px}
+.trow button{padding:0 14px}
+@media(max-width:600px){.trow{grid-template-columns:1fr 1fr}.trow input:first-child{grid-column:1/-1}}
+.empty{text-align:center;padding:40px 16px;color:var(--mute)}
+.photo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:12px;border:1px dashed #a9c0de;border-radius:var(--r)}
+.photo img{width:72px;height:72px;object-fit:cover;border-radius:8px}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.narrow{max-width:420px;margin:40px auto}
+.sec-h{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.sec-h h3{flex:1;font-size:18px}
+.li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.sec-h + .li,.sec-h + p + .li{border-top:0}
+.prob{color:var(--hot);font-size:14px;margin:4px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.note{background:#e3edfb;color:var(--navy);border-radius:12px;padding:8px 12px;font-size:14px;margin-top:10px}
+</style>
+<main id="app"><div class="empty">Loading…</div></main>
+
+<style>
+#modal{position:fixed;inset:0;background:rgba(8,40,95,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+#modal .box{background:var(--gc);border-radius:var(--r);padding:20px;width:min(480px,100%);max-height:90vh;overflow:auto}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--grad);color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:10;max-width:90vw}
+#toast.err{background:var(--hot)}
+#busy{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:none;align-items:center;gap:10px;background:#fff;color:var(--navy);font-weight:600;padding:10px 16px;border-radius:999px;box-shadow:0 4px 16px rgba(8,40,95,.22);z-index:11}
+#busy i{width:18px;height:18px;border-radius:50%;border:3px solid var(--soft);border-top-color:var(--navy2);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<div id="toast"></div>
+<div id="busy" role="status"><i></i>Please wait…</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+{
+/* ================= state ================= */
+const S = { me: { role: 'public' }, patients: [], templates: [], entries: [], meds: [], owners: {}, trash: [], users: [], backup: {} };
+const V = { screen: 'patients', pid: null, tab: 'hist', edit: null, search: '', report: '', sel: {}, perRow: 2, range: 'all', hist: '', photo: null, keepPhoto: true, date: '', draft: null };
+let PIN = '', charts = [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => ymd(new Date());
+const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
+const isNum = v => v !== '' && v != null && !isNaN(Number(v));
+const initial = n => esc(String(n || '?').trim().charAt(0).toUpperCase());
+const fd = d => { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})(.*)$/); return m ? m[3] + '/' + m[2] + '/' + m[1] + m[4] : String(d || ''); };
+const AV = [['#dce8fb', '#0a3f9a'], ['#d3ebf8', '#0b63b8'], ['#d3efee', '#0b7f87'], ['#0a3f9a', '#ffffff'], ['#0b63b8', '#ffffff'], ['#0e8ea6', '#ffffff']];
+const avatar = (n, small) => { let h = 0; for (const c of String(n || '')) h = (h * 31 + c.charCodeAt(0)) % 997; const [bg, fg] = AV[h % AV.length]; return `<span class="av${small ? ' s' : ''}" style="background:${bg};color:${fg}">${initial(n)}</span>`; };
+const loggedIn = () => S.me.role === 'editor' || S.me.role === 'admin';
+const isAdmin = () => S.me.role === 'admin';
+const canWriteP = p => !!p && (isAdmin() || (loggedIn() && p.Owner === S.me.id));
+const ownerName = p => (S.owners || {})[p.Owner] || '';
+const roleName = r => r[0].toUpperCase() + r.slice(1);
+const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
+
+/* ================= server calls ================= */
+// The app's data link (your Apps Script "Web app URL", ending in /exec). Empty = demo with sample data.
+const API_URL = String(window.FAMILY_CARE_LINK || '').trim();
+if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API_URL)) {
+  document.body.innerHTML = '<div style="max-width:440px;margin:15vh auto;padding:24px;background:#fff;border-radius:16px;font:16px/1.5 system-ui,sans-serif;color:#0d2a5c;box-shadow:0 4px 20px rgba(8,40,95,.15)"><h2 style="margin:0 0 8px">Almost ready</h2>Open <b>config.js</b> on GitHub and paste your Google link (it ends with <b>/exec</b>) between the quotes.</div>';
+  throw new Error('Family Care: config.js has no Google link yet');
+}
+const gsr = !!(window.google && google.script && google.script.run);   // page served by Google itself
+const live = gsr || !!API_URL;
+function api(fn, ...args) {
+  if (fn !== 'setupAdmin') args.unshift(PIN);
+  if (!gsr && API_URL) {
+    return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn, args }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', redirect: 'follow' })
+      .catch(() => { throw new Error('No connection. Check the internet and try again.'); })
+      .then(r => r.json())
+      .then(d => { if (!d || !d.ok) throw new Error((d && d.error) || 'Something went wrong.'); return d.data; });
+  }
+  if (!live) return new Promise((res, rej) => setTimeout(() => { try { res(JSON.parse(JSON.stringify(Demo[fn](...args)))); } catch (e) { rej(e); } }, 60));
+  return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+}
+const clean = m => String(m || 'Something went wrong.').replace(/^.*?(LOCKED:|PIN:)/, '$1').replace(/^(Error|Exception):\s*/, '').replace(/^(PIN|LOCKED):\s*/, '');
+function take(d) {
+  ['patients', 'templates', 'entries', 'meds'].forEach(k => S[k] = d[k] || []);
+  S.me = d.me; S.owners = d.owners || {}; S.trash = d.trash || []; S.users = d.users || []; S.backup = d.backup || {};
+}
+async function call(fn, args, okMsg) {
+  busy(true);
+  try {
+    const d = await api(fn, ...(args || []));
+    if (d && d.me) take(d);
+    if (okMsg) toast(okMsg);
+    return d;
+  } catch (e) {
+    const m = String(e && e.message || e);
+    if (/PIN:/.test(m) && PIN) { await logout('Your PIN no longer works. Log in again.'); }
+    else toast(clean(m), true);
+    throw e;
+  } finally { busy(false); }
+}
+let busyN = 0;
+let busyT;
+function busy(on) {
+  busyN += on ? 1 : -1; document.body.style.cursor = busyN > 0 ? 'progress' : '';
+  document.querySelectorAll('[data-save]').forEach(b => b.disabled = busyN > 0);
+  clearTimeout(busyT);
+  if (busyN > 0) busyT = setTimeout(() => { if (busyN > 0) $('busy').style.display = 'flex'; }, 250);
+  else $('busy').style.display = 'none';
+}
+
+/* ================= small helpers ================= */
+function templates() { const t = {}; S.templates.forEach(r => (t[r.Report] = t[r.Report] || []).push(r)); return t; }
+function range(report, param) {
+  const r = S.templates.find(x => x.Report === report && x.Parameter === param);
+  return r ? { low: isNum(r.Low) ? Number(r.Low) : null, high: isNum(r.High) ? Number(r.High) : null } : { low: null, high: null };
+}
+function flag(report, param, v) {
+  const r = range(report, param);
+  if (!isNum(v)) return '';
+  if (r.low != null && Number(v) < r.low) return '↓';
+  if (r.high != null && Number(v) > r.high) return '↑';
+  return '';
+}
+const patient = () => S.patients.find(p => p.ID === V.pid);
+function entriesOf(pid) {
+  const g = {};
+  S.entries.filter(r => r.PatientID === pid).forEach(r => {
+    const e = g[r.EntryID] = g[r.EntryID] || { id: r.EntryID, date: r.Date, report: r.Report, note: r.Note, photo: r.Photo, by: r.SavedBy, vals: [] };
+    if (r.Parameter !== 'Note only') e.vals.push({ p: r.Parameter, v: r.Value, u: r.Unit });
+  });
+  return Object.values(g).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1));
+}
+function toast(msg, err) {
+  const t = $('toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', err ? 5000 : 2500);
+}
+let mDirty = false;
+function modal(html) { $('mbox').innerHTML = html; $('modal').style.display = html ? 'flex' : 'none'; mDirty = false; }
+function softClose() { if (mDirty) return toast('Use Cancel to close without saving, or Save.'); modal(''); }
+function confirmBox(msg, yes, btn) {
+  modal(`<h3>Are you sure?</h3><p>${esc(msg)}</p><div class="row"><button class="out grow" id="c-no">Cancel</button><button class="grow" id="c-yes">${esc(btn || 'Delete')}</button></div>`);
+  $('c-no').onclick = () => modal('');
+  $('c-yes').onclick = () => { modal(''); yes(); };
+}
+function menu(btn, items) {
+  const open = btn.parentElement.querySelector('.menu');
+  closeMenus();
+  if (open) return;
+  const m = document.createElement('div'); m.className = 'menu';
+  items.forEach(it => {
+    const b = document.createElement('button'); b.textContent = it[0]; if (it[2]) b.className = 'd';
+    b.onclick = ev => { ev.stopPropagation(); closeMenus(); it[1](); };
+    m.appendChild(b);
+  });
+  btn.parentElement.appendChild(m);
+  btn.setAttribute('aria-expanded', 'true');
+}
+function closeMenus() { document.querySelectorAll('.menu').forEach(m => m.remove()); document.querySelectorAll('[aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
+const dots = (attr, id) => `<div class="mw"><button class="dots" ${attr}="${esc(id)}" aria-label="More options" aria-expanded="false">⋮</button></div>`;
+function bindMenus(attr, itemsFor) {
+  document.querySelectorAll(`[${attr}]`).forEach(b => b.onclick = ev => { ev.stopPropagation(); menu(b, itemsFor(b.getAttribute(attr))); });
+}
+const fileName = s => String(s).replace(/[^A-Za-z0-9 _.-]+/g, ' ').replace(/\s+/g, ' ').trim() || 'file';
+function showImage(url, title, name) {
+  modal(`<h3>${esc(title)}</h3>
+    <img src="${url}" alt="${esc(title)}" style="width:100%;border:1px solid var(--line);border-radius:10px;margin:12px 0">
+    <div class="row"><button class="out grow" id="img-close">Close</button><a class="btn grow" download="${esc(fileName(name))}" href="${url}">Download image</a></div>
+    <p class="mute">If the download doesn’t start, long-press the picture (phone) or right-click it (computer) and save it.</p>`);
+  $('img-close').onclick = () => modal('');
+}
+const EYE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="sr">View only</span>';
+const rangeTxt = (lo, hi) => isNum(lo) && isNum(hi) ? lo + ' – ' + hi : isNum(hi) ? 'below ' + hi : isNum(lo) ? 'above ' + lo : '';
+const segs = a => a.filter(Boolean).map(x => `<span class="nw">${esc(x)}</span>`).join(' · ');
+function visTag(p) { return loggedIn() ? (p.Visibility === 'public' ? '<span class="tag o">Public</span>' : '<span class="tag pv">Private</span>') : ''; }
+
+/* ================= log in / log out ================= */
+function loginBox(msg) {
+  modal(`<h3>Log in</h3>
+    <p class="mute">For editors and the admin. Forgot your PIN? Editors: ask the admin. Admin: open the Google Sheet → menu <b>Family Care</b> → <b>Reset an admin PIN</b>.</p>
+    ${msg ? `<p class="prob">${esc(msg)}</p>` : ''}
+    <form id="lf"><input id="l-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" aria-label="PIN">
+    <label class="row" style="margin:12px 0;color:var(--ink)"><input id="l-rem" type="checkbox" checked style="width:20px;min-height:20px">Remember on this device</label>
+    <div class="row"><button type="button" class="out grow" id="l-cancel">Cancel</button><button class="grow" data-save>Log in</button></div></form>`);
+  $('l-pin').focus();
+  $('l-cancel').onclick = () => modal('');
+  $('lf').onsubmit = async ev => {
+    ev.preventDefault();
+    const pin = $('l-pin').value.trim();
+    if (pin) tryLogin(pin, $('l-rem').checked);
+  };
+}
+async function tryLogin(pin, remember) {
+  const old = PIN; PIN = pin;
+  busy(true);
+  try {
+    const d = await api('getAll');
+    take(d); store.set('ht_pin', remember ? pin : '');
+    modal(''); toast(`Logged in as ${S.me.name}`); V.screen = 'patients'; render();
+  } catch (e) {
+    PIN = old;
+    loginBox(clean(String(e && e.message || e)));
+  } finally { busy(false); }
+}
+async function logout(msg) {
+  PIN = ''; store.set('ht_pin', ''); modal('');
+  try { take(await api('getAll')); } catch (e) { S.me = { role: 'public' }; }
+  V.screen = V.screen === 'patient' && !patient() ? 'patients' : V.screen;
+  render();
+  if (msg) loginBox(msg); else toast('Logged out');
+}
+function setupScreen() {
+  chrome();
+  $('app').innerHTML = `<div class="narrow card">
+    <h2>Set up Family Care</h2>
+    <p class="mute">You’ll be the admin. Later you can add family members as editors.</p>
+    <form id="sf" style="display:grid;gap:10px">
+      <div><label for="s-name">Your name *</label><input id="s-name"></div>
+      <div><label for="s-pin">Choose a PIN (4–8 digits) *</label><input id="s-pin" type="password" inputmode="numeric" autocomplete="off"></div>
+      <div><label for="s-pin2">Type the PIN again *</label><input id="s-pin2" type="password" inputmode="numeric" autocomplete="off"></div>
+      <button data-save>Start</button></form></div>`;
+  $('sf').onsubmit = async ev => {
+    ev.preventDefault();
+    const pin = $('s-pin').value.trim();
+    if (!/^\d{4,8}$/.test(pin)) return toast('PIN must be 4 to 8 digits.', true);
+    if (pin !== $('s-pin2').value.trim()) return toast('The two PINs don’t match.', true);
+    PIN = pin;
+    await call('setupAdmin', [$('s-name').value, pin], 'Welcome');
+    store.set('ht_pin', pin); V.screen = 'patients'; render();
+  };
+}
+
+/* ================= navigation ================= */
+function chrome() {
+  const items = [['patients', 'People'], ['export', 'Export']].concat(loggedIn() ? [['templates', 'Tests']] : [], isAdmin() ? [['settings', 'Settings']] : []);
+  $('nav').innerHTML = items.map(i => `<button data-go="${i[0]}" class="${V.screen === i[0] || (i[0] === 'patients' && V.screen === 'patient') ? 'on' : ''}">${i[1]}</button>`).join('');
+  $('nav').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go, null));
+  $('who-r').textContent = loggedIn() ? roleName(S.me.role) : '';
+  $('who-n').textContent = loggedIn() ? S.me.name : '';
+  $('auth').textContent = loggedIn() ? 'Log out' : 'Log in';
+  document.querySelectorAll('[data-demo]').forEach(b => b.classList.toggle('off', b.dataset.demo !== Demo.role));
+}
+function leave(next) {
+  if (!V.dirty) return next();
+  confirmBox('You have unsaved changes in this report. Leave without saving?', () => { V.dirty = false; V.draft = null; next(); }, 'Leave');
+}
+function go(screen, pid) {
+  if (V.dirty) return leave(() => go(screen, pid));
+  V.screen = screen; if (pid !== undefined) V.pid = pid;
+  if (screen === 'patient' && pid !== undefined) {
+    V.tab = canWriteP(S.patients.find(p => p.ID === pid)) ? 'add' : 'hist';
+    Object.assign(V, { edit: null, report: '', sel: {}, hist: '', photo: null, date: '', draft: null, keepPhoto: true });
+  }
+  render(); window.scrollTo(0, 0);
+}
+function render() {
+  charts.forEach(c => c.destroy()); charts = [];
+  closeMenus();
+  if ((V.screen === 'settings' && !isAdmin()) || (V.screen === 'templates' && !loggedIn())) V.screen = 'patients';
+  if (V.screen === 'patient' && !patient()) V.screen = 'patients';
+  chrome();
+  ({ patients: rHome, patient: rPatient, templates: rTemplates, export: rExport, settings: rSettings })[V.screen]();
+}
+
+/* ================= home ================= */
+function rHome() {
+  const q = V.search.toLowerCase();
+  const match = p => !q || String(p.Name).toLowerCase().includes(q) || String(p.Phone || '').includes(q);
+  const sorted = S.patients.filter(match).sort((a, b) => String(a.Name).localeCompare(String(b.Name)));
+  const info = pid => { const es = entriesOf(pid); return es.length ? `Last report ${fd(es[0].date)}` : 'No reports yet'; };
+  const recent = S.patients.flatMap(p => entriesOf(p.ID).map(e => Object.assign({ pid: p.ID, name: p.Name }, e)))
+    .sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1)).slice(0, 3);
+  const tag = e => {
+    const known = e.vals.filter(x => { const r = range(e.report, x.p); return r.low != null || r.high != null; });
+    if (!known.length) return '';
+    const n = known.filter(x => flag(e.report, x.p, x.v)).length;
+    return n ? `<span class="tag h">${n} out of range</span>` : '<span class="tag o">Normal</span>';
+  };
+  const card = p => {
+    const by = loggedIn() && p.Owner !== S.me.id && ownerName(p) ? `Added by ${ownerName(p)}` : '';
+    return `<div class="pitem${loggedIn() ? (canWriteP(p) ? '' : ' ro') : ' np'}">
+      <button class="popen" data-pid="${esc(p.ID)}">
+        ${avatar(p.Name)}
+        <span class="grow"><b>${esc(p.Name)}</b>
+          ${p.Age || p.Sex ? `<span class="mute">${segs([p.Age && p.Age + ' yrs', p.Sex])}</span>` : ''}
+          ${p.Phone ? `<span class="mute">${esc(p.Phone)}</span>` : ''}
+          ${by ? `<span class="mute">${esc(by)}</span>` : ''}
+          <span class="mute">${esc(info(p.ID))}</span></span>
+      </button>
+      ${loggedIn() ? `<span class="pside">${visTag(p)}${canWriteP(p) ? '' : `<span class="eye" title="View only">${EYE}</span>`}</span>` : ''}
+      ${canWriteP(p) ? dots('data-pm', p.ID) + `<button class="addr" data-add="${esc(p.ID)}">Add report</button>` : ''}
+    </div>`;
+  };
+  const list = arr => `<div class="plist">${arr.map(card).join('') || `<div class="empty">${q ? 'No match.' : 'No one here yet.'}</div>`}</div>`;
+  let sections;
+  if (S.me.role === 'editor') {
+    sections = [['My people', sorted.filter(p => p.Owner === S.me.id), true], ['Shared by others', sorted.filter(p => p.Owner !== S.me.id), false]];
+  } else {
+    sections = [[isAdmin() ? 'All people' : 'People', sorted, true]];
+  }
+  const dateLong = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  $('app').innerHTML = `
+    <section class="recent">
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap;row-gap:2px"><h3>Recent reports</h3><span class="when">${esc(dateLong)}</span></div>
+      <div class="rgrid">${recent.map(e => `<button class="ritem" data-rp="${esc(e.pid)}">
+        ${avatar(e.name, 1)}
+        <span class="grow"><b>${esc(e.name)}</b><span class="mute">${esc(e.report)} · <span style="white-space:nowrap">${esc(fd(e.date))}</span></span></span>${tag(e)}</button>`).join('')
+        || `<p style="margin:0">${loggedIn() ? 'The latest reports will show up here.' : 'No public reports yet.'}</p>`}</div>
+    </section>
+    <input id="q" placeholder="Search name${loggedIn() ? ' or phone' : ''}" value="${esc(V.search)}" style="margin-bottom:18px" aria-label="Search people">
+    ${sections.map((s, i) => `<div class="shead"><h2>${s[0]}</h2>${i === 0 && loggedIn() ? '<button id="reg">Add person</button>' : ''}</div>${list(s[1])}`).join('')}`;
+  $('q').oninput = e => { V.search = e.target.value; const pos = e.target.selectionStart; rHome(); $('q').focus(); $('q').setSelectionRange(pos, pos); };
+  if ($('reg')) $('reg').onclick = () => patientForm();
+  document.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => go('patient', b.dataset.pid));
+  document.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { go('patient', b.dataset.rp); if (!V.dirty) { V.tab = 'hist'; render(); } });
+  document.querySelectorAll('[data-add]').forEach(b => b.onclick = ev => { ev.stopPropagation(); go('patient', b.dataset.add); });
+  bindMenus('data-pm', id => {
+    const p = S.patients.find(x => x.ID === id);
+    const pub = p.Visibility === 'public';
+    return [['Edit details', () => patientForm(p)],
+      [pub ? 'Make private' : 'Make public', () => call('setVisibility', [p.ID, pub ? 'private' : 'public'], pub ? 'Now private' : 'Now public').then(render)],
+      ['Delete person', () => confirmBox(`Move ${p.Name} and all their reports and medicines to the Trash? The admin can restore them for 30 days.`, () => call('deletePatient', [p.ID], 'Moved to Trash').then(render), 'Move to Trash'), true]];
+  });
+}
+function patientForm(p) {
+  p = p || { Visibility: 'private' };
+  const owners = isAdmin() && p.ID ? S.users : [];
+  modal(`<h3>${p.ID ? 'Edit person' : 'Add person'}</h3>
+    <div style="display:grid;gap:10px;margin:14px 0">
+      <div><label for="f-name">Name *</label><input id="f-name" value="${esc(p.Name)}"></div>
+      <div class="grid2">
+        <div><label for="f-age">Age</label><input id="f-age" inputmode="numeric" value="${esc(p.Age)}"></div>
+        <div><label for="f-sex">Sex</label><select id="f-sex">${['', 'Male', 'Female', 'Other'].map(s => `<option ${s === p.Sex ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+      </div>
+      <div><label for="f-phone">Phone</label><input id="f-phone" inputmode="tel" value="${esc(p.Phone)}"></div>
+      <div><label for="f-notes">Notes</label><textarea id="f-notes" rows="2">${esc(p.Notes)}</textarea></div>
+      <div><label>Who can see this person?</label>
+        <div class="checks">
+          <label class="chip ${p.Visibility !== 'public' ? 'on' : ''}"><input type="radio" name="f-vis" value="private" ${p.Visibility !== 'public' ? 'checked' : ''}>Private</label>
+          <label class="chip ${p.Visibility === 'public' ? 'on' : ''}"><input type="radio" name="f-vis" value="public" ${p.Visibility === 'public' ? 'checked' : ''}>Public</label>
+        </div>
+        <div class="note" id="f-vis-note"></div></div>
+      ${owners.length ? `<div><label for="f-owner">Owner (the editor who manages this person)</label><select id="f-owner">${owners.map(u => `<option value="${esc(u.id)}" ${u.id === p.Owner ? 'selected' : ''}>${esc(u.name)} (${roleName(u.role)})</option>`).join('')}</select></div>` : ''}
+    </div>
+    <div class="row"><button class="out grow" id="f-cancel">Cancel</button><button class="grow" id="f-save" data-save>Save</button></div>`);
+  const visNote = () => {
+    const v = document.querySelector('[name=f-vis]:checked').value;
+    document.querySelectorAll('[name=f-vis]').forEach(r => r.parentElement.classList.toggle('on', r.checked));
+    $('f-vis-note').textContent = v === 'public' ? 'Anyone with the app link can see this person’s reports, graphs and medicines, without logging in. Phone and notes stay hidden.' : 'Only the owner and the admin can see this person.';
+  };
+  document.querySelectorAll('[name=f-vis]').forEach(r => r.onchange = visNote); visNote();
+  $('f-name').focus();
+  $('f-cancel').onclick = () => modal('');
+  $('f-save').onclick = async () => {
+    const data = { id: p.ID, name: $('f-name').value, age: $('f-age').value, sex: $('f-sex').value, phone: $('f-phone').value, notes: $('f-notes').value,
+      visibility: document.querySelector('[name=f-vis]:checked').value, owner: $('f-owner') ? $('f-owner').value : '' };
+    if (!data.name.trim()) return toast('Enter a name.', true);
+    await call('savePatient', [data], p.ID ? 'Saved' : 'Person added');
+    modal('');
+    if (!p.ID) { const n = S.patients.filter(x => x.Name === data.name.trim()).pop(); if (n) return go('patient', n.ID); }
+    render();
+  };
+}
+
+/* ================= one patient ================= */
+function rPatient() {
+  const p = patient();
+  const w = canWriteP(p);
+  if (V.tab === 'add' && !w) V.tab = 'hist';
+  const tabs = (w ? [['add', V.edit ? 'Edit report' : 'Add report']] : []).concat([['hist', 'History'], ['graph', 'Graphs'], ['meds', 'Medicines']]);
+  $('app').innerHTML = `
+    <button class="out" id="back">← All people</button>
+    <div class="row" style="margin-top:16px">
+      ${avatar(p.Name)}
+      <div class="grow"><h2>${esc(p.Name)}</h2>
+        <div class="mute">${[p.Age && p.Age + ' yrs', p.Sex, p.Phone].filter(Boolean).map(esc).join(' · ')}</div></div>
+      ${loggedIn() ? `<span class="pside">${visTag(p)}${w ? '' : `<span class="eye" title="View only">${EYE}</span>`}</span>` : ''}
+    </div>
+    <div class="tabs">${tabs.map(t => `<button data-tab="${t[0]}" class="${V.tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div>
+    <div id="tab"></div>`;
+  $('back').onclick = () => go('patients', null);
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (b.dataset.tab === V.tab) return; leave(() => { V.tab = b.dataset.tab; if (V.tab !== 'add') { V.edit = null; V.photo = null; V.date = ''; } render(); }); });
+  ({ add: tAdd, hist: tHist, graph: tGraph, meds: tMeds })[V.tab]();
+}
+
+function tAdd() {
+  const T = templates(), names = Object.keys(T);
+  const e = V.edit;
+  if (e) V.report = e.report;
+  if (!V.report || (!T[V.report] && !e)) V.report = names[0] || '';
+  const params = T[V.report] || (e ? e.vals.map(x => ({ Parameter: x.p, Unit: x.u, Low: '', High: '' })) : []);
+  const old = {}; if (e) e.vals.forEach(x => old[x.p] = x.v);
+  const hasOld = e && e.photo && V.keepPhoto;
+  if (!names.length && !e) { $('tab').innerHTML = `<div class="card empty">No tests yet. Add a test group in Tests.</div>`; return; }
+  $('tab').innerHTML = `
+    <div class="card">
+      <div class="grid2">
+        <div><label for="a-rep">Test group *</label><select id="a-rep" ${e ? 'disabled' : ''}>${(e && !T[e.report] ? [e.report] : names).map(n => `<option ${n === V.report ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+        <div><label for="a-date">Date *</label><input id="a-date" type="date" value="${esc(V.date || (e ? e.date : today()))}"></div>
+      </div>
+      <div class="pform">${params.map((x, i) => {
+        const lo = isNum(x.Low), hi = isNum(x.High);
+        const hint = lo || hi ? 'Normal: ' + rangeTxt(x.Low, x.High) : 'Normal range not set';
+        return `<div><label for="a-v${i}">${esc(x.Parameter)} ${x.Unit ? '(' + esc(x.Unit) + ')' : ''}</label>
+          <input id="a-v${i}" data-p="${esc(x.Parameter)}" data-u="${esc(x.Unit)}" inputmode="decimal" value="${esc(old[x.Parameter])}">
+          <div class="mute" style="font-size:14px">${esc(hint)}</div></div>`;
+      }).join('')}</div>
+      <div style="margin-top:12px"><label for="a-note">Note</label><textarea id="a-note" rows="3">${esc(e ? e.note : '')}</textarea></div>
+      <div class="photo">
+        ${V.photo ? `<img src="${V.photo}" alt="New report photo">` : ''}
+        <div class="grow"><b>Report photo</b>
+          ${V.photo || hasOld ? `<br><span class="mute">${V.photo ? 'New photo ready.' : 'This report has a photo.'}</span>` : ''}</div>
+        ${V.photo || hasOld ? '<button class="out" id="a-nophoto">Remove</button>' : ''}
+        <span class="btn out file">${V.photo || hasOld ? 'Change' : 'Add photo'}<input id="a-photo" type="file" accept="image/*" aria-label="Report photo"></span>
+      </div>
+      <div class="row" style="margin-top:14px;justify-content:flex-end">
+        ${e ? '<button class="out" id="a-cancel">Cancel</button>' : ''}
+        <button id="a-save" data-save>Save</button>
+      </div>
+    </div>`;
+  if (V.draft) { $('a-note').value = V.draft.note; V.draft.vals.forEach(([p, v]) => { const i = [...document.querySelectorAll('[data-p]')].find(x => x.dataset.p === p); if (i) i.value = v; }); V.draft = null; }
+  const keepForm = () => { V.date = $('a-date').value; V.draft = { note: $('a-note').value, vals: [...document.querySelectorAll('[data-p]')].map(i => [i.dataset.p, i.value]) }; };
+  $('a-rep').onchange = ev => { V.date = $('a-date').value; V.report = ev.target.value; V.dirty = false; tAdd(); };
+  document.querySelectorAll('#tab input, #tab textarea').forEach(el => el.addEventListener('input', () => { V.dirty = true; }));
+  const check = inp => inp.classList.toggle('bad', !!flag(V.report, inp.dataset.p, inp.value));
+  document.querySelectorAll('[data-p]').forEach(inp => { check(inp); inp.oninput = () => check(inp); });
+  $('a-photo').onchange = async ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    try { keepForm(); V.photo = await shrink(f); V.dirty = true; tAdd(); } catch (err) { toast('This picture could not be read. Try another.', true); }
+  };
+  if ($('a-nophoto')) $('a-nophoto').onclick = () => { keepForm(); V.photo = null; if (e) V.keepPhoto = false; tAdd(); };
+  if (e) $('a-cancel').onclick = () => { Object.assign(V, { edit: null, photo: null, date: '', tab: 'hist', dirty: false }); render(); };
+  $('a-save').onclick = async () => {
+    const values = [...document.querySelectorAll('[data-p]')].map(i => ({ parameter: i.dataset.p, unit: i.dataset.u, value: i.value.trim() }));
+    const bad = values.find(v => v.value !== '' && !isNum(v.value));
+    if (bad) return toast(`“${bad.parameter}” must be a number.`, true);
+    if (!$('a-date').value) return toast('Pick a date.', true);
+    await call('saveEntry', [{ entryId: e && e.id, patientId: V.pid, date: $('a-date').value, report: V.report, values, note: $('a-note').value, photoData: V.photo || '', keepPhoto: !!(e && V.keepPhoto) }], e ? 'Changes saved' : 'Report saved');
+    Object.assign(V, { edit: null, photo: null, date: '', keepPhoto: true, tab: 'hist', dirty: false }); render();
+  };
+}
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+    img.src = url;
+  });
+}
+
+function tHist() {
+  const p = patient(), w = canWriteP(p);
+  const all = entriesOf(V.pid);
+  const reps = [...new Set(all.map(e => e.report))];
+  const list = all.filter(e => !V.hist || e.report === V.hist);
+  const items = e => [].concat(e.photo ? [['View report photo', () => viewPhoto(e)]] : [],
+    w ? [['Edit report', () => { Object.assign(V, { edit: e, keepPhoto: true, photo: null, date: '', tab: 'add' }); render(); window.scrollTo(0, 0); }],
+      ['Delete report', () => confirmBox(`Move the ${e.report} report of ${fd(e.date)} to the Trash?`, () => call('deleteEntry', [e.id], 'Moved to Trash').then(render), 'Move to Trash'), true]] : []);
+  if (!all.length) { $('tab').innerHTML = `<div class="card empty">No reports yet for this person.</div>`; return; }
+  $('tab').innerHTML = `
+    <div class="row" style="margin-bottom:12px"><label for="h-f" style="margin:0">Show</label>
+      <select id="h-f" style="flex:1 1 180px"><option value="">All reports</option>${reps.map(r => `<option ${r === V.hist ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
+    ${list.map(e => `<div class="card">
+      <div class="row"><div class="grow"><b>${esc(e.report)}</b> <span class="mute">· ${esc(fd(e.date))}</span>${e.photo ? ' <span class="tag">Photo</span>' : ''}</div>
+        ${items(e).length ? dots('data-hm', e.id) : ''}</div>
+      ${e.vals.length ? `<table style="margin-top:8px"><tbody>${e.vals.map(x => { const f = flag(e.report, x.p, x.v); return `<tr><td>${esc(x.p)}</td><td class="${f ? 'hot' : ''}">${esc(x.v)} ${f}</td><td class="mute">${esc(x.u)}</td></tr>`; }).join('')}</tbody></table>` : ''}
+      ${e.note ? `<p style="margin:8px 0 0;white-space:pre-wrap">${esc(e.note)}</p>` : ''}
+      ${e.by ? `<div class="mute" style="font-size:14px;margin-top:6px">Saved by ${esc(e.by)}</div>` : ''}
+    </div>`).join('')}`;
+  $('h-f').onchange = ev => { V.hist = ev.target.value; tHist(); };
+  bindMenus('data-hm', id => items(all.find(x => x.id === id)));
+}
+async function viewPhoto(e) {
+  const p = patient();
+  modal('<div class="empty">Loading photo…</div>');
+  try { const url = await call('getPhoto', [e.photo]); showImage(url, `${e.report} · ${fd(e.date)}`, `${p.Name} ${e.report} ${e.date}.jpg`); }
+  catch (err) { modal(''); }
+}
+
+function tGraph() {
+  const rows = S.entries.filter(r => r.PatientID === V.pid && r.Parameter !== 'Note only' && isNum(r.Value));
+  const keys = []; const seen = {};
+  rows.forEach(r => { const k = r.Report + '|' + r.Parameter; if (!seen[k]) { seen[k] = 1; keys.push(k); } });
+  keys.sort();
+  if (!keys.length) { $('tab').innerHTML = `<div class="card empty">No numbers saved yet.</div>`; return; }
+  if (!Object.keys(V.sel).length) keys.slice(0, 2).forEach(k => V.sel[k] = true);
+  const groups = {}; keys.forEach(k => (groups[k.split('|')[0]] = groups[k.split('|')[0]] || []).push(k));
+  const chosen = keys.filter(k => V.sel[k]);
+  $('tab').innerHTML = `
+    <div class="card">
+      <div class="sec-h"><h3>Which graphs do you want to see?</h3><button class="out" id="g-all">Select all</button><button class="out" id="g-none">Clear</button></div>
+      ${Object.keys(groups).map(g => `<div style="margin-top:10px"><div class="mute" style="margin-bottom:6px">${esc(g)}</div>
+        <div class="checks">${groups[g].map(k => `<label class="chip ${V.sel[k] ? 'on' : ''}"><input type="checkbox" data-k="${esc(k)}" ${V.sel[k] ? 'checked' : ''}>${esc(k.split('|')[1])}</label>`).join('')}</div></div>`).join('')}
+      <div class="grid2" style="margin-top:14px">
+        <div><label for="g-per">Graphs per row</label><select id="g-per">${[1, 2, 3].map(n => `<option value="${n}" ${n === V.perRow ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+        <div><label for="g-rng">Time period</label><select id="g-rng">${[['all', 'All time'], ['30', 'Last 30 days'], ['90', 'Last 3 months'], ['180', 'Last 6 months'], ['365', 'Last 1 year']].map(o => `<option value="${o[0]}" ${o[0] === V.range ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
+      </div>
+    </div>
+    <div class="charts" id="charts" style="grid-template-columns:repeat(${window.innerWidth < 600 ? 1 : V.perRow},minmax(0,1fr))"></div>`;
+  document.querySelectorAll('[data-k]').forEach(c => c.onchange = () => { if (c.checked) V.sel[c.dataset.k] = true; else delete V.sel[c.dataset.k]; if (!Object.keys(V.sel).length) V.sel._ = false; render(); });
+  $('g-all').onclick = () => { keys.forEach(k => V.sel[k] = true); render(); };
+  $('g-none').onclick = () => { V.sel = { _: false }; render(); };
+  $('g-per').onchange = ev => { V.perRow = Number(ev.target.value); render(); };
+  $('g-rng').onchange = ev => { V.range = ev.target.value; render(); };
+  const from = V.range === 'all' ? '' : daysAgo(Number(V.range));
+  const p = patient();
+  chosen.forEach(k => {
+    const [rep, par] = k.split('|');
+    const pts = rows.filter(r => r.Report === rep && r.Parameter === par && (!from || r.Date >= from)).sort((a, b) => a.Date < b.Date ? -1 : 1);
+    const unit = (pts[0] || rows.find(r => r.Report === rep && r.Parameter === par) || {}).Unit || '';
+    const box = document.createElement('div'); box.className = 'card';
+    box.innerHTML = `<div class="row"><div class="grow"><b>${esc(par)}</b> <span class="mute">· ${esc(rep)}${unit ? ' · ' + esc(unit) : ''}</span></div>${pts.length ? dots('data-gm', k) : ''}</div>`;
+    $('charts').appendChild(box);
+    if (!pts.length) { box.insertAdjacentHTML('beforeend', '<div class="empty">No data in this time period.</div>'); return; }
+    if (!window.Chart) { box.insertAdjacentHTML('beforeend', '<div class="mute">Graph could not load. Check the internet connection.</div>'); return; }
+    const cv = document.createElement('canvas'); box.appendChild(cv);
+    const r = range(rep, par), vals = pts.map(x => Number(x.Value));
+    const ds = [];
+    const band = { borderColor: 'rgba(15,169,154,.55)', borderDash: [4, 4], pointRadius: 0, borderWidth: 1, backgroundColor: 'rgba(15,169,154,.12)' };
+    if (r.low != null && r.high != null) {
+      ds.push({ ...band, data: pts.map(() => r.high), fill: false });
+      ds.push({ ...band, data: pts.map(() => r.low), fill: '-1' });
+    } else if (r.high != null) ds.push({ ...band, data: pts.map(() => r.high), fill: 'start' });
+    else if (r.low != null) ds.push({ ...band, data: pts.map(() => r.low), fill: 'end' });
+    const col = vals.map(v => flag(rep, par, v) ? '#c8435c' : '#0a3f9a');
+    ds.push({ label: par, data: vals, borderColor: '#0a3f9a', backgroundColor: col, pointBackgroundColor: col, pointBorderColor: col, pointRadius: 5, pointHoverRadius: 7, borderWidth: 2.5, tension: .25 });
+    const chart = new Chart(cv, {
+      type: 'line',
+      data: { labels: pts.map(x => fd(x.Date)), datasets: ds },
+      options: { responsive: true, maintainAspectRatio: false, animation: false,
+        plugins: { legend: { display: false }, tooltip: { filter: i => i.datasetIndex === ds.length - 1, callbacks: { label: c => ` ${c.parsed.y} ${unit}` } } },
+        scales: { x: { ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 5 }, grid: { display: false } }, y: { grid: { color: '#eef1f6' } } } }
+    });
+    charts.push(chart);
+    box.querySelector('[data-gm]').onclick = ev => {
+      ev.stopPropagation();
+      menu(ev.currentTarget, [['Download as image', () => graphImage(chart, `${par}${unit ? ' (' + unit + ')' : ''}`, `${p.Name} · ${rep} · ${fd(pts[0].Date)} to ${fd(pts[pts.length - 1].Date)}`, `${p.Name} ${par} ${today()}.png`)]]);
+    };
+  });
+}
+function graphImage(chart, title, sub, name) {
+  const src = chart.canvas, w = src.width, h = src.height, k = w / src.clientWidth;
+  const pd = Math.round(20 * k), head = Math.round(64 * k);
+  const c = document.createElement('canvas'); c.width = w + pd * 2; c.height = h + head + pd;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = '#0a3f9a'; x.font = `700 ${Math.round(20 * k)}px "Red Hat Text", sans-serif`; x.fillText(title, pd, pd + 20 * k);
+  x.fillStyle = '#4d6890'; x.font = `${Math.round(13 * k)}px "Red Hat Text", sans-serif`; x.fillText(sub, pd, pd + 42 * k);
+  x.drawImage(src, pd, head);
+  showImage(c.toDataURL('image/png'), 'Graph image', name);
+}
+
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })();
+const t12 = t => { const h = Number(t.slice(0, 2)); return ((h + 11) % 12 + 1) + ':' + t.slice(3, 5) + (h < 12 ? ' AM' : ' PM'); };
+const listOf = v => String(v || '').split(',').filter(Boolean);
+const cycOf = v => { const o = {}; String(v || '').split(';').forEach(x => { const [k, d] = x.split('='); if (k && d) o[k] = d.split('').map(Number); }); return o; };
+const addDays = (ymdStr, n) => { const d = new Date(ymdStr + 'T12:00'); d.setDate(d.getDate() + n); return d; };
+const cycTxt = m => { const o = cycOf(m.Days); return Object.keys(o).sort().map(k => `Week ${k} (${o[k].length === 7 ? 'all days' : o[k].map(i => m.Start ? WD[addDays(m.Start, i).getDay()] : 'Day ' + (i + 1)).join(', ')})`).join(', '); };
+const schedTxt = m => {
+  if (!m.Repeat || !m.Times) return '';
+  const when = m.Repeat === 'daily' ? 'Every day' : m.Repeat === 'weekly' ? '1-week cycle · ' + listOf(m.Days).map(d => WD[d]).join(', ') : m.Repeat === 'cycle' ? '4-week cycle · ' + cycTxt(m) : 'Every month, day ' + m.Days;
+  return when + ' · ' + listOf(m.Times).map(t12).join(', ');
+};
+const medArgs = (m, o) => Object.assign({ id: m.ID, patientId: V.pid, medicine: m.Medicine, dose: m.Dose, start: m.Start, stop: m.Stop, note: m.Note,
+  repeat: m.Repeat || '', days: m.Repeat === 'weekly' ? listOf(m.Days).map(Number) : m.Repeat === 'cycle' ? cycOf(m.Days) : m.Days, times: listOf(m.Times), remind: m.Remind || '', tz: TZ }, o);
+const BELL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+function tMeds() {
+  const w = canWriteP(patient());
+  const all = S.meds.filter(m => m.PatientID === V.pid);
+  const t = today();
+  const now = all.filter(m => !m.Stop || m.Stop > t).sort((a, b) => String(a.Medicine).localeCompare(String(b.Medicine)));
+  const past = all.filter(m => m.Stop && m.Stop <= t).sort((a, b) => a.Stop < b.Stop ? 1 : -1);
+  const items = m => !w ? [] : [['Edit', () => medForm(m)]].concat(
+    !m.Stop || m.Stop > t ? [['Stopped today', () => call('saveMed', [medArgs(m, { stop: t })], 'Marked as stopped').then(render)]] : [],
+    [['Delete', () => confirmBox(`Move ${m.Medicine} to the Trash?`, () => call('deleteMed', [m.ID], 'Moved to Trash').then(render), 'Move to Trash'), true]]);
+  const line = m => `<div class="li"><div class="grow"><b>${esc(m.Medicine)}</b>${m.Dose ? ` <span class="mute">· ${esc(m.Dose)}</span>` : ''}
+      <div class="mute" style="font-size:14px">${m.Start ? (m.Stop ? `${esc(fd(m.Start))} to ${esc(fd(m.Stop))}` : `Since ${esc(fd(m.Start))}`) : m.Stop ? `Stopped ${esc(fd(m.Stop))}` : ''}${m.Note ? ' · ' + esc(m.Note) : ''}</div>
+      ${schedTxt(m) ? `<div class="mute" style="font-size:14px">${esc(schedTxt(m))}${m.Remind ? ` <span class="bell" title="Reminder to ${esc(m.Remind)}">${BELL}<span class="sr">Reminder on</span></span>` : ''}</div>` : ''}</div>
+      ${items(m).length ? dots('data-mm', m.ID) : ''}</div>`;
+  $('tab').innerHTML = `
+    <div class="card"><div class="sec-h"><h3>Taking now</h3>${w ? '<button id="m-add">Add medicine</button>' : ''}</div>
+      ${now.map(line).join('') || '<p class="mute" style="margin:0">No medicines added.</p>'}</div>
+    ${past.length ? `<div class="card"><div class="sec-h"><h3>Stopped</h3></div>${past.map(line).join('')}</div>` : ''}`;
+  if ($('m-add')) $('m-add').onclick = () => medForm();
+  bindMenus('data-mm', id => items(all.find(m => m.ID === id)));
+}
+function medForm(m) {
+  m = m || {};
+  const rep = m.Repeat || '', wd = m.Repeat === 'weekly' ? listOf(m.Days).map(Number) : [];
+  const cyc = m.Repeat === 'cycle' ? cycOf(m.Days) : {};
+  const timeRow = v => `<div class="ttrow" data-trow><input type="time" aria-label="Time" value="${esc(v || '')}"><button class="out" data-rm aria-label="Remove time">✕</button></div>`;
+  modal(`<h3>${m.ID ? 'Edit medicine' : 'Add medicine'}</h3>
+    <div style="display:grid;gap:10px;margin:14px 0">
+      <div><label for="m-name">Medicine name *</label><input id="m-name" value="${esc(m.Medicine)}"></div>
+      <div><label for="m-dose">Dose</label><input id="m-dose" placeholder="500 mg, after meals" value="${esc(m.Dose)}"></div>
+      <div class="grid2" style="grid-template-columns:1fr 1fr">
+        <div><label for="m-start">Started on<span id="m-sreq"> *</span></label><input id="m-start" type="date" value="${esc(m.Start || (m.ID ? '' : today()))}"></div>
+        <div><label for="m-stop">Stopped on</label><input id="m-stop" type="date" value="${esc(m.Stop)}"></div>
+      </div>
+      <div><label for="m-rep">Repeat</label><select id="m-rep">${[['', 'Not set'], ['daily', 'Every day'], ['weekly', '1-week cycle'], ['cycle', '4-week cycle'], ['monthly', 'Once a month']].map(o => `<option value="${o[0]}" ${o[0] === rep ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
+      <div id="m-sch" style="display:grid;gap:10px">
+        <div id="m-wdw"><label>Days</label><div class="checks wd">${WD.map((d, i) => `<label class="chip ${wd.includes(i) ? 'on' : ''}"><input type="checkbox" data-wd="${i}" ${wd.includes(i) ? 'checked' : ''}>${d}</label>`).join('')}</div></div>
+        <div id="m-cyw"><label>Weeks</label><div class="checks wd wk">${[1, 2, 3, 4].map(k => `<label class="chip ${cyc[k] ? 'on' : ''}"><input type="checkbox" data-wk="${k}" ${cyc[k] ? 'checked' : ''}>Week ${k}</label>`).join('')}</div>
+          <div id="m-cyd"></div></div>
+        <div id="m-mdw"><label for="m-md">Day of the month</label><select id="m-md">${Array.from({ length: 31 }, (_, i) => `<option ${String(i + 1) === String(m.Repeat === 'monthly' ? m.Days : '') ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></div>
+        <div><label>Times</label><div id="m-times">${(listOf(m.Times).length ? listOf(m.Times) : ['']).map(timeRow).join('')}</div>
+          <div class="row"><button class="out" id="m-addt">Add time</button></div></div>
+        <div><label for="m-rem">Remind (Gmail)</label><input id="m-rem" type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com" value="${esc(m.Remind)}"></div>
+      </div>
+      <div><label for="m-note">Note</label><input id="m-note" value="${esc(m.Note)}"></div>
+    </div>
+    <div class="row"><button class="out grow" id="m-cancel">Cancel</button><button class="grow" id="m-save" data-save>Save</button></div>`);
+  const show = () => {
+    const r = $('m-rep').value;
+    $('m-sch').style.display = r ? 'grid' : 'none';
+    $('m-wdw').style.display = r === 'weekly' ? '' : 'none';
+    $('m-mdw').style.display = r === 'monthly' ? '' : 'none';
+    $('m-cyw').style.display = r === 'cycle' ? '' : 'none';
+    $('m-sreq').style.display = r === 'cycle' ? '' : 'none';
+    if (r === 'cycle') cycDays();
+  };
+  const cycDays = () => {   // one line of 7 days for each chosen week, in order from the start day
+    const st = $('m-start').value;
+    $('m-cyd').innerHTML = Object.keys(cyc).sort().map(k => {
+      const first = st ? addDays(st, (k - 1) * 7) : null, last = st ? addDays(st, (k - 1) * 7 + 6) : null;
+      const dm = d => pad(d.getDate()) + '/' + pad(d.getMonth() + 1);
+      return `<div class="cwk"><label>Week ${k}${first ? ` · ${dm(first)} – ${dm(last)}` : ''}</label><div class="checks wd">${[0, 1, 2, 3, 4, 5, 6].map(i =>
+        `<label class="chip ${cyc[k].includes(i) ? 'on' : ''}"><input type="checkbox" data-cd="${k}:${i}" ${cyc[k].includes(i) ? 'checked' : ''}>${st ? WD[addDays(st, (k - 1) * 7 + i).getDay()] : 'D' + (i + 1)}</label>`).join('')}</div></div>`;
+    }).join('');
+    document.querySelectorAll('[data-cd]').forEach(c => c.onchange = () => {
+      const [k, i] = c.dataset.cd.split(':'); c.closest('.chip').classList.toggle('on', c.checked);
+      cyc[k] = c.checked ? cyc[k].concat(Number(i)).sort() : cyc[k].filter(x => x !== Number(i));
+    });
+  };
+  const bindRm = () => document.querySelectorAll('#m-times [data-rm]').forEach(b => b.onclick = () => {
+    if (document.querySelectorAll('#m-times [data-trow]').length > 1) b.closest('[data-trow]').remove(); else b.closest('[data-trow]').querySelector('input').value = '';
+  });
+  show(); bindRm();
+  $('m-rep').onchange = show;
+  document.querySelectorAll('[data-wd]').forEach(c => c.onchange = () => c.closest('.chip').classList.toggle('on', c.checked));
+  document.querySelectorAll('[data-wk]').forEach(c => c.onchange = () => {
+    c.closest('.chip').classList.toggle('on', c.checked);
+    if (c.checked) cyc[c.dataset.wk] = []; else delete cyc[c.dataset.wk];   // a new week starts with no day chosen
+    cycDays();
+  });
+  $('m-start').addEventListener('change', () => { if ($('m-rep').value === 'cycle') cycDays(); });
+  $('m-addt').onclick = () => { $('m-times').insertAdjacentHTML('beforeend', timeRow('')); bindRm(); $('m-times').lastElementChild.querySelector('input').focus(); };
+  $('m-name').focus();
+  $('m-cancel').onclick = () => modal('');
+  $('m-save').onclick = async () => {
+    if (!$('m-name').value.trim()) return toast('Enter the medicine name.', true);
+    const repeat = $('m-rep').value;
+    const times = [...document.querySelectorAll('#m-times input')].map(i => i.value).filter(Boolean);
+    const days = repeat === 'weekly' ? [...document.querySelectorAll('[data-wd]:checked')].map(c => Number(c.dataset.wd)) : repeat === 'monthly' ? $('m-md').value : repeat === 'cycle' ? cyc : '';
+    if (repeat === 'cycle' && !$('m-start').value) return toast('Enter the start date.', true);
+    if (repeat === 'cycle' && !Object.keys(cyc).length) return toast('Choose the weeks.', true);
+    const empty = repeat === 'cycle' && Object.keys(cyc).sort().find(k => !cyc[k].length);
+    if (empty) return toast(`Choose at least one day in Week ${empty}.`, true);
+    const remind = repeat ? $('m-rem').value.trim() : '';
+    if (repeat === 'weekly' && !days.length) return toast('Choose the days.', true);
+    if (remind && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(remind)) return toast('Check the Gmail address.', true);
+    if (remind && !times.length) return toast('Add a time for the reminder.', true);
+    await call('saveMed', [{ id: m.ID, patientId: V.pid, medicine: $('m-name').value, dose: $('m-dose').value, start: $('m-start').value, stop: $('m-stop').value, note: $('m-note').value,
+      repeat, days, times: repeat ? times : [], remind, tz: TZ }], 'Medicine saved');
+    modal(''); render();
+  };
+}
+
+/* ================= report types ================= */
+function rTemplates() {
+  const T = templates();
+  $('app').innerHTML = `
+    <div class="shead"><h2>Tests</h2>${loggedIn() ? '<button id="t-new">Add test</button>' : ''}</div>
+    ${Object.keys(T).map(n => `<div class="card"><div class="row"><b class="grow">${esc(n)}</b>${loggedIn() ? dots('data-tm', n) : ''}</div>
+      <div class="mute" style="margin-top:6px">${T[n].map(x => esc(x.Parameter) + (isNum(x.Low) || isNum(x.High) ? ` <span style="color:var(--ok)">(${esc(rangeTxt(x.Low, x.High))})</span>` : '')).join(' · ')}</div></div>`).join('') || '<div class="card empty">No tests yet.</div>'}`;
+  if ($('t-new')) $('t-new').onclick = () => templateForm();
+  bindMenus('data-tm', n => [['Edit', () => templateForm(n)]].concat(isAdmin() ? [['Delete', () => confirmBox(`Delete the test group “${n}”? Reports already saved will stay.`, () => call('deleteTemplate', [n], 'Deleted').then(render)), true]] : []));
+}
+function templateForm(name) {
+  const rows = name ? templates()[name].map(x => ({ parameter: x.Parameter, unit: x.Unit, low: x.Low, high: x.High })) : [{}, {}, {}];
+  const rowHtml = x => `<div class="trow" data-row>
+    <input placeholder="Test" aria-label="Test" value="${esc(x.parameter)}">
+    <input placeholder="Unit" aria-label="Unit" value="${esc(x.unit)}">
+    <input placeholder="Low" aria-label="Normal low" inputmode="decimal" value="${esc(x.low)}">
+    <input placeholder="High" aria-label="Normal high" inputmode="decimal" value="${esc(x.high)}">
+    <button class="out" data-rm aria-label="Remove row">✕</button></div>`;
+  modal(`<h3>${name ? 'Edit test group' : 'New test group'}</h3>
+    <div style="margin:14px 0"><label for="t-name">Group name *</label><input id="t-name" placeholder="Thyroid" value="${esc(name)}"></div>
+    <label>Test · unit · normal low · normal high</label>
+    <div id="t-rows">${rows.map(rowHtml).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin:6px 0 16px"><button class="out" id="t-add">Add test</button></div>
+    <div class="row"><button class="out grow" id="t-cancel">Cancel</button><button class="grow" id="t-save" data-save>Save</button></div>`);
+  const bindRm = () => document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => b.closest('[data-row]').remove());
+  bindRm();
+  $('t-add').onclick = () => { $('t-rows').insertAdjacentHTML('beforeend', rowHtml({})); bindRm(); };
+  $('t-cancel').onclick = () => modal('');
+  $('t-save').onclick = async () => {
+    const params = [...document.querySelectorAll('[data-row]')].map(r => { const i = r.querySelectorAll('input'); return { parameter: i[0].value.trim(), unit: i[1].value.trim(), low: i[2].value.trim(), high: i[3].value.trim() }; }).filter(x => x.parameter);
+    const badNum = params.find(x => (x.low && !isNum(x.low)) || (x.high && !isNum(x.high)));
+    if (badNum) return toast(`Normal range for “${badNum.parameter}” must be numbers.`, true);
+    await call('saveTemplate', [{ name: $('t-name').value, oldName: name, params }], 'Saved');
+    modal(''); render();
+  };
+}
+
+/* ================= export (built in the browser) ================= */
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = res; s.onerror = () => rej(new Error('The Excel tool could not load. Check the internet connection.')); document.head.appendChild(s); });
+}
+function rExport() {
+  const ps = [...S.patients].sort((a, b) => String(a.Name).localeCompare(String(b.Name)));
+  $('app').innerHTML = `
+    <div class="shead"><h2>Export to Excel</h2></div>
+    <div class="card">
+      <label>People</label>
+      <div class="checks pair">
+        <label class="chip on"><input type="radio" name="xs" value="all" checked>All people (${ps.length})</label>
+        <label class="chip"><input type="radio" name="xs" value="some">Choose people</label>
+      </div>
+      <div id="x-pick" style="display:none;margin-top:10px">
+        <input id="x-q" placeholder="Search name" aria-label="Search people">
+        <div class="pick">${ps.map(p => `<label data-n="${esc((p.Name + ' ' + (p.Phone || '')).toLowerCase())}"><input type="checkbox" data-x="${esc(p.ID)}"><span class="grow">${esc(p.Name)}</span><span class="mute">${esc(p.Phone || '')}</span></label>`).join('') || '<p class="mute" style="padding:0 12px">No one yet.</p>'}</div>
+        <div class="row" style="justify-content:space-between;margin-top:8px"><span class="mute" id="x-count">0 selected</span><button class="out" id="x-none">Clear selection</button></div>
+      </div>
+      <div class="grid2" style="margin-top:14px;grid-template-columns:1fr 1fr">
+        <div><label for="x-from">From date</label><input id="x-from" type="date"></div>
+        <div><label for="x-to">To date</label><input id="x-to" type="date"></div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="x-go" data-save>Download Excel</button></div>
+      <div id="x-out" style="margin-top:12px"></div>
+    </div>`;
+  const mode = () => document.querySelector('[name=xs]:checked').value;
+  const count = () => { $('x-count').textContent = document.querySelectorAll('[data-x]:checked').length + ' selected'; };
+  document.querySelectorAll('[name=xs]').forEach(r => r.onchange = () => {
+    document.querySelectorAll('[name=xs]').forEach(x => x.parentElement.classList.toggle('on', x.checked));
+    $('x-pick').style.display = mode() === 'some' ? 'block' : 'none';
+  });
+  document.querySelectorAll('[data-x]').forEach(c => c.onchange = count);
+  $('x-q').oninput = e => { const q = e.target.value.toLowerCase().trim(); document.querySelectorAll('.pick label').forEach(l => l.style.display = !q || l.dataset.n.includes(q) ? '' : 'none'); };
+  $('x-none').onclick = () => { document.querySelectorAll('[data-x]').forEach(c => c.checked = false); count(); };
+  $('x-go').onclick = async () => {
+    const ids = mode() === 'all' ? ps.map(p => p.ID) : [...document.querySelectorAll('[data-x]:checked')].map(c => c.dataset.x);
+    if (!ids.length) return toast('Select at least one person.', true);
+    const from = $('x-from').value || '0000', to = $('x-to').value || '9999';
+    const rows = S.entries.filter(r => ids.includes(r.PatientID) && r.Date >= from && r.Date <= to);
+    if (!rows.length) return toast('No reports for this selection.', true);
+    try {
+      busy(true); await loadXLSX();
+      const wb = XLSX.utils.book_new(), used = {};
+      const byRep = {}; rows.forEach(r => (byRep[r.Report] = byRep[r.Report] || []).push(r));
+      Object.keys(byRep).sort().forEach(rep => {
+        const list = byRep[rep], params = [], units = {}, ent = {};
+        list.forEach(r => {
+          if (r.Parameter !== 'Note only' && !params.includes(r.Parameter)) params.push(r.Parameter);
+          if (r.Unit) units[r.Parameter] = r.Unit;
+          const e = ent[r.EntryID] = ent[r.EntryID] || { p: r.Patient, d: r.Date, n: r.Note, v: {} };
+          if (r.Parameter !== 'Note only') e.v[r.Parameter] = Number(r.Value);
+        });
+        const head = ['Person', 'Date'].concat(params.map(p => units[p] ? `${p} (${units[p]})` : p), ['Note']);
+        const body = Object.values(ent).sort((a, b) => a.p === b.p ? (a.d < b.d ? -1 : 1) : (a.p < b.p ? -1 : 1))
+          .map(e => [e.p, e.d].concat(params.map(p => e.v[p] === undefined ? '' : e.v[p]), [e.n || '']));
+        let nm = rep.replace(/[\[\]\*\?\/\\:]/g, ' ').slice(0, 31) || 'Sheet', i = 2;
+        while (used[nm.toLowerCase()]) nm = nm.slice(0, 28) + ' ' + i++;
+        used[nm.toLowerCase()] = 1;
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head].concat(body)), nm);
+      });
+      const blob = new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Health export ${today()}.xlsx`;
+      document.body.appendChild(a); a.click(); a.remove();
+      $('x-out').innerHTML = `<p class="mute">Excel file made: ${Object.keys(byRep).length} sheet${Object.keys(byRep).length === 1 ? '' : 's'}, ${new Set(rows.map(r => r.EntryID)).size} reports.${live ? '' : ' (The demo preview can’t save files; the real app downloads it.)'}</p>`;
+    } catch (e) { toast(e.message || 'The Excel file could not be made.', true); }
+    finally { busy(false); }
+  };
+}
+
+/* ================= settings (admin) ================= */
+function rSettings() {
+  const owned = id => S.patients.filter(p => p.Owner === id).length;
+  $('app').innerHTML = `
+    <div class="shead"><h2>Settings</h2></div>
+    <div class="card">
+      <div class="sec-h"><h3>Admin panel</h3><button id="u-add">Add editor</button></div>
+      ${S.users.map(u => `<div class="li">${avatar(u.name, 1)}
+        <div class="grow"><b>${esc(u.name)}</b>${u.id === S.me.id ? ' <span class="mute">(you)</span>' : ''}<div class="mute" style="font-size:14px">${owned(u.id)} ${owned(u.id) === 1 ? 'person' : 'people'}</div></div>
+        <span class="tag">${esc(roleName(u.role))}</span>${dots('data-um', u.id)}</div>`).join('')}
+    </div>
+    <div class="card eqb">
+      <div class="sec-h"><h3>Backup</h3><button id="b-now" data-save>Back up now</button></div>
+      <p style="margin:0">${S.backup.last ? `Last backup: <b>${esc(fd(S.backup.last))}</b>` : 'No backup yet.'}</p>
+      <p class="mute" style="margin:4px 0 0">Runs every Friday.</p>
+    </div>
+    <div class="card eqb">
+      <div class="sec-h"><h3>Import</h3><span class="btn file">Choose file<input id="i-file" type="file" accept=".xlsx,.xls,.csv" aria-label="Excel file"></span></div>
+      <p class="mute" style="margin:0">Use the same Excel layout as Export.</p>
+      <div id="i-out"></div>
+    </div>
+    <div class="card eqb">
+      <div class="sec-h"><h3>Trash</h3></div>
+      <p class="mute" style="margin:0 0 4px">Deleted items stay here for 30 days.</p>
+      ${S.trash.map(t => `<div class="li"><div class="grow"><b>${esc(String(t.label).replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, '$3/$2/$1'))}</b>
+        <div class="mute" style="font-size:14px">Deleted ${esc(fd(String(t.at || '').slice(0, 10)))}${t.by ? ' by ' + esc(t.by) : ''}</div></div>
+        <button class="out" data-rs="${esc(t.id)}">Restore</button>${dots('data-tr', t.id)}</div>`).join('') || '<p class="mute" style="margin:0">Trash is empty.</p>'}
+    </div>`;
+  equalBoxes();
+  $('u-add').onclick = () => userForm();
+  bindMenus('data-um', id => {
+    const u = S.users.find(x => x.id === id);
+    return [['Change name, role or PIN', () => userForm(u)]].concat(u.id === S.me.id ? [] : [['Remove access', () => confirmBox(`Remove ${u.name}? They won’t be able to log in. The people they added will move to you.`, () => call('removeUser', [u.id], 'Access removed').then(render), 'Remove'), true]]);
+  });
+  document.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => call('restoreItem', [b.dataset.rs], 'Restored').then(render).catch(() => {}));
+  bindMenus('data-tr', id => [['Delete forever', () => confirmBox('Delete this for good? It can’t be restored after this.', () => call('purgeItem', [id], 'Deleted for good').then(render), 'Delete forever'), true]]);
+  $('b-now').onclick = () => call('backupNow', [], 'Backup done').then(render);
+  $('i-file').onchange = ev => { const f = ev.target.files[0]; if (f) readImport(f); };
+}
+function equalBoxes() {
+  const boxes = [...document.querySelectorAll('.eqb')];
+  boxes.forEach(b => b.style.minHeight = '');
+  const h = Math.max(...boxes.slice(0, 2).map(b => b.offsetHeight));   // Backup and Import set the height
+  boxes.forEach(b => b.style.minHeight = h + 'px');                    // Trash only grows past it when it has many items
+}
+function userForm(u) {
+  u = u || {};
+  const me = u.id && u.id === S.me.id;
+  modal(`<h3>${u.id ? 'Change editor' : 'Add editor'}</h3>
+    <div style="display:grid;gap:10px;margin:14px 0">
+      <div><label for="u-name">Name *</label><input id="u-name" value="${esc(u.name)}"></div>
+      <div><label for="u-role">Role</label><select id="u-role">${['editor', 'admin'].map(r => `<option value="${r}" ${r === (u.role || 'editor') ? 'selected' : ''}>${roleName(r)}</option>`).join('')}</select></div>
+      <div><label for="u-pin">${u.id ? 'New PIN (leave empty to keep the old one)' : 'PIN for this person (4–8 digits) *'}</label><input id="u-pin" type="password" inputmode="numeric" autocomplete="new-password"></div>
+    </div>
+    <div class="row"><button class="out grow" id="u-cancel">Cancel</button><button class="grow" id="u-save" data-save>Save</button></div>`);
+  $('u-cancel').onclick = () => modal('');
+  $('u-save').onclick = async () => {
+    const pin = $('u-pin').value.trim();
+    if (pin && !/^\d{4,8}$/.test(pin)) return toast('PIN must be 4 to 8 digits.', true);
+    if (!u.id && !pin) return toast('Set a PIN for this person.', true);
+    try { await call('saveUser', [{ id: u.id, name: $('u-name').value, role: $('u-role').value, pin }], 'Saved'); }
+    catch (e) { return; }
+    if (me && pin) { PIN = pin; if (store.get('ht_pin')) store.set('ht_pin', pin); } // from now on use the new PIN
+    modal(''); render();
+  };
+}
+
+/* ---------- import from Excel (admin) ---------- */
+function parseDate(v) {
+  let y, m, d, x;
+  if (typeof v === 'number' && v > 20000 && v < 80000) { const t = new Date(Math.round((v - 25569) * 864e5)); y = t.getUTCFullYear(); m = t.getUTCMonth() + 1; d = t.getUTCDate(); }
+  else if ((x = String(v).trim().match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/))) { y = +x[1]; m = +x[2]; d = +x[3]; }
+  else if ((x = String(v).trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/))) { y = +x[3]; m = +x[2]; d = +x[1]; }
+  else return '';
+  return m >= 1 && m <= 12 && d >= 1 && d <= 31 ? y + '-' + pad(m) + '-' + pad(d) : '';
+}
+async function readImport(file) {
+  const out = $('i-out');
+  out.style.marginTop = '12px';
+  out.innerHTML = '<p class="mute">Reading the file…</p>';
+  try {
+    await loadXLSX();
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const entries = [], problems = [], per = {};
+    wb.SheetNames.forEach(sn => {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: '' });
+      if (!rows.length) return;
+      const head = rows[0].map(h => String(h).trim());
+      const pi = head.findIndex(h => /^(patient|person|name)( name)?$/i.test(h)), di = head.findIndex(h => /^date$/i.test(h)), ni = head.findIndex(h => /^notes?$/i.test(h));
+      if (pi < 0 || di < 0) { problems.push(`Sheet “${sn}” needs a Person column and a Date column.`); return; }
+      const cols = head.map((h, i) => ({ h, i })).filter(c => c.h && c.i !== pi && c.i !== di && c.i !== ni)
+        .map(c => { const m = c.h.match(/^(.*?)\s*\(([^)]*)\)\s*$/); return { i: c.i, p: (m ? m[1] : c.h).trim(), u: m ? m[2].trim() : '' }; });
+      rows.slice(1).forEach((r, k) => {
+        if (r.every(c => String(c).trim() === '')) return;
+        const pat = String(r[pi]).trim(), d = parseDate(r[di]);
+        if (!pat) return problems.push(`${sn}, row ${k + 2}: no name, skipped.`);
+        if (!d) return problems.push(`${sn}, row ${k + 2}: date “${r[di]}” not understood, skipped.`);
+        const values = [];
+        cols.forEach(c => { const v = r[c.i]; if (String(v).trim() === '') return; if (isNum(v)) values.push({ parameter: c.p, unit: c.u, value: Number(v) }); else problems.push(`${sn}, row ${k + 2}: “${c.p}” is not a number, left out.`); });
+        const note = ni >= 0 ? String(r[ni]).trim() : '';
+        if (!values.length && !note) return;
+        entries.push({ patient: pat, date: d, report: sn.trim(), note, values });
+        per[sn.trim()] = (per[sn.trim()] || 0) + 1;
+      });
+    });
+    const known = new Set(S.patients.map(p => String(p.Name).trim().toLowerCase()));
+    const seenP = new Set(), newPeople = [];
+    entries.forEach(e => { const k = e.patient.toLowerCase(); if (!known.has(k) && !seenP.has(k)) { seenP.add(k); newPeople.push(e.patient); } });
+    const have = new Set(S.templates.map(t => t.Report + '|' + t.Parameter));
+    const newTests = [...new Set(entries.flatMap(e => e.values.map(v => e.report + '|' + v.parameter)).filter(k => !have.has(k)))].map(k => k.replace('|', ' › '));
+    const probHtml = problems.length ? `<p style="margin:6px 0"><b>${problems.length} problem${problems.length === 1 ? '' : 's'}</b></p>${problems.slice(0, 8).map(p => `<p class="prob">${esc(p)}</p>`).join('')}${problems.length > 8 ? `<p class="mute">…and ${problems.length - 8} more.</p>` : ''}` : '';
+    if (!entries.length) { out.innerHTML = `<p class="prob">No reports found in this file.</p>${probHtml}`; return; }
+    out.innerHTML = `<div class="note">
+        <b>Ready to import ${entries.length} report${entries.length === 1 ? '' : 's'}</b>
+        <ul style="margin:8px 0;padding-left:20px">${Object.keys(per).map(k => `<li>${esc(k)}: ${per[k]}</li>`).join('')}</ul>
+        ${newPeople.length ? `<p style="margin:6px 0"><b>New people</b> (added as Private): ${newPeople.map(esc).join(', ')}</p>` : ''}
+        ${newTests.length ? `<p style="margin:6px 0"><b>New tests</b> (added to Tests): ${newTests.map(esc).join(', ')}</p>` : ''}
+        ${probHtml}
+        <div class="row" style="margin-top:10px"><button class="out grow" id="i-cancel">Cancel</button><button class="grow" id="i-go" data-save>Import</button></div>
+      </div>`;
+    $('i-cancel').onclick = () => { out.innerHTML = ''; $('i-file').value = ''; };
+    $('i-go').onclick = async () => {
+      const r = await call('importData', [{ entries }]);
+      toast(`Imported ${r.summary.reports} reports${r.summary.patients ? `, ${r.summary.patients} new ${r.summary.patients === 1 ? 'person' : 'people'}` : ''}`);
+      render();
+    };
+  } catch (e) { out.innerHTML = `<p class="prob">${esc(e.message || 'This file could not be read.')}</p>`; }
+}
+
+/* ================= demo backend (preview only; the real app uses Code.gs) ================= */
+const Demo = (() => {
+  const D = { patients: [], templates: [], entries: [], meds: [], photos: {},
+    users: [{ ID: 'U1', Name: 'Admin', Role: 'admin' }, { ID: 'U2', Name: 'Rina', Role: 'editor' }] };
+  const fail = m => { throw new Error(m); };
+  const stamp = () => today() + ' ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
+  const meRow = () => ({ admin: D.users[0], editor: D.users[1] })[api.role] || null;
+  const canSee = (me, p) => p.Visibility === 'public' || (!!me && (me.Role === 'admin' || p.Owner === me.ID));
+  const canWrite = (me, p) => !!me && (me.Role === 'admin' || p.Owner === me.ID);
+  const liveRows = k => D[k].filter(r => !r.DelID);
+  const need = () => { const me = meRow(); if (!me) fail('PIN: Log in first.'); return me; };
+  const admin = () => { const me = need(); if (me.Role !== 'admin') fail('You don’t have permission to do this.'); return me; };
+  const wp = (me, pid) => { const p = liveRows('patients').find(x => x.ID === pid); if (!p) fail('Person not found.'); if (!canWrite(me, p)) fail('You can only change the people you added.'); return p; };
+  const mark = (k, test, del, by) => D[k].forEach(r => { if (!r.DelID && test(r)) Object.assign(r, { DelID: del, DeletedAt: stamp(), DeletedBy: by }); });
+  [['CBC', 'Hemoglobin', 'g/dL', 13, 17], ['CBC', 'WBC', 'x10^3/uL', 4, 11], ['CBC', 'Platelets', 'x10^3/uL', 150, 400], ['CBC', 'Neutrophils', '%', 40, 75],
+    ['Blood Sugar', 'Fasting', 'mmol/L', 3.9, 6.1], ['Blood Sugar', 'HbA1c', '%', '', 5.7], ['Vitals', 'Weight', 'kg', '', ''], ['Vitals', 'BP Systolic', 'mmHg', 90, 130]]
+    .forEach(s => D.templates.push({ Report: s[0], Parameter: s[1], Unit: s[2], Low: s[3], High: s[4] }));
+  D.patients.push({ ID: 'P1', Name: 'Karim Ahmed', Age: 62, Sex: 'Male', Phone: '01700000000', Notes: '', Owner: 'U1', Visibility: 'public' });
+  D.patients.push({ ID: 'P2', Name: 'Nasrin Akter', Age: 54, Sex: 'Female', Phone: '01800000000', Notes: '', Owner: 'U2', Visibility: 'private' });
+  D.patients.push({ ID: 'P3', Name: 'Rahim Uddin', Age: 35, Sex: 'Male', Phone: '01900000000', Notes: '', Owner: 'U2', Visibility: 'public' });
+  let seq = 0;
+  const add = (pid, d, rep, vals, note, by) => { const p = D.patients.find(x => x.ID === pid), id = 'E' + (++seq); Object.keys(vals).forEach(k => { const t = D.templates.find(x => x.Report === rep && x.Parameter === k); D.entries.push({ EntryID: id, PatientID: pid, Patient: p.Name, Date: d, Report: rep, Parameter: k, Value: vals[k], Unit: t ? t.Unit : '', Note: note || '', Photo: '', SavedBy: by }); }); };
+  const hb = [12.1, 11.4, 10.8, 11.6, 12.4, 13.1], wbc = [9.2, 12.5, 14.1, 10.3, 8.1, 7.4], plt = [210, 160, 120, 145, 190, 230], neu = [62, 70, 78, 71, 64, 60];
+  [60, 48, 36, 24, 12, 2].forEach((ago, i) => add('P1', daysAgo(ago), 'CBC', { Hemoglobin: hb[i], WBC: wbc[i], Platelets: plt[i], Neutrophils: neu[i] }, i === 2 ? 'Started new medicine' : '', 'Admin'));
+  [55, 25, 3].forEach((ago, i) => add('P1', daysAgo(ago), 'Vitals', { Weight: [71, 69.5, 70.2][i], 'BP Systolic': [138, 128, 124][i] }, '', 'Admin'));
+  [40, 10].forEach((ago, i) => add('P2', daysAgo(ago), 'Blood Sugar', { Fasting: [7.2, 6.4][i], HbA1c: [7.1, 6.6][i] }, '', 'Rina'));
+  [30, 5].forEach((ago, i) => add('P3', daysAgo(ago), 'Vitals', { Weight: [82, 80.5][i], 'BP Systolic': [142, 133][i] }, '', 'Rina'));
+  D.meds.push({ ID: 'M1', PatientID: 'P1', Patient: 'Karim Ahmed', Medicine: 'Folic acid', Dose: '5 mg', Start: daysAgo(36), Stop: '', Note: '', Repeat: 'daily', Days: '', Times: '08:00', Remind: 'karim@gmail.com' });
+  D.meds.push({ ID: 'M2', PatientID: 'P1', Patient: 'Karim Ahmed', Medicine: 'Iron syrup', Dose: '10 ml, twice a day', Start: daysAgo(60), Stop: daysAgo(20), Note: '' });
+  const all = () => {
+    const me = meRow();
+    const pats = liveRows('patients').filter(p => canSee(me, p)), see = new Set(pats.map(p => p.ID));
+    const out = {
+      me: me ? { id: me.ID, name: me.Name, role: me.Role } : { id: '', name: '', role: 'public' },
+      patients: me ? pats : pats.map(p => ({ ID: p.ID, Name: p.Name, Age: p.Age, Sex: p.Sex, Visibility: 'public' })),
+      templates: D.templates,
+      entries: liveRows('entries').filter(r => see.has(r.PatientID)).map(r => me ? r : Object.assign({}, r, { SavedBy: '' })),
+      meds: liveRows('meds').filter(r => see.has(r.PatientID)).map(r => canWrite(me, D.patients.find(p => p.ID === r.PatientID)) ? r : Object.assign({}, r, { Remind: '' }))
+    };
+    if (me) { out.owners = {}; D.users.forEach(u => out.owners[u.ID] = u.Name); }
+    if (me && me.Role === 'admin') {
+      const t = {};
+      D.patients.filter(r => r.DelID).forEach(r => t[r.DelID] = t[r.DelID] || { id: r.DelID, type: 'Person', label: r.Name, at: r.DeletedAt, by: r.DeletedBy });
+      D.entries.filter(r => r.DelID).forEach(r => t[r.DelID] = t[r.DelID] || { id: r.DelID, type: 'Report', label: `${r.Report} · ${r.Date} · ${r.Patient}`, at: r.DeletedAt, by: r.DeletedBy });
+      D.meds.filter(r => r.DelID).forEach(r => t[r.DelID] = t[r.DelID] || { id: r.DelID, type: 'Medicine', label: `${r.Medicine} · ${r.Patient}`, at: r.DeletedAt, by: r.DeletedBy });
+      out.trash = Object.values(t); out.users = D.users.map(u => ({ id: u.ID, name: u.Name, role: u.Role })); out.backup = { last: D.backup || '' };
+    }
+    return out;
+  };
+  const api = {
+    role: 'public',
+    getAll: all,
+    savePatient(_, p) {
+      const me = need(), name = String(p.name || '').trim(); if (!name) fail('Name is required.');
+      const vis = p.visibility === 'public' ? 'public' : 'private';
+      if (p.id) {
+        const cur = wp(me, p.id);
+        Object.assign(cur, { Name: name, Age: p.age, Sex: p.sex, Phone: p.phone, Notes: p.notes, Visibility: vis, Owner: me.Role === 'admin' && p.owner ? p.owner : cur.Owner });
+        D.entries.concat(D.meds).forEach(r => { if (r.PatientID === p.id) r.Patient = name; });
+      } else D.patients.push({ ID: 'P' + Date.now(), Name: name, Age: p.age, Sex: p.sex, Phone: p.phone, Notes: p.notes, Owner: me.ID, Visibility: vis });
+      return all();
+    },
+    setVisibility(_, id, v) { wp(need(), id).Visibility = v; return all(); },
+    deletePatient(_, id) { const me = need(); wp(me, id); const del = 'D' + Date.now(); mark('patients', r => r.ID === id, del, me.Name); mark('entries', r => r.PatientID === id, del, me.Name); mark('meds', r => r.PatientID === id, del, me.Name); return all(); },
+    saveTemplate(_, t) {
+      need(); const name = String(t.name || '').trim(); if (!name) fail('Group name is required.'); if (!t.params.length) fail('Add at least one test.');
+      const old = t.oldName || name; if (old !== name && D.templates.some(r => r.Report === name)) fail('A test group with this name already exists.');
+      D.templates = D.templates.filter(r => r.Report !== old).concat(t.params.map(x => ({ Report: name, Parameter: x.parameter, Unit: x.unit, Low: isNum(x.low) ? Number(x.low) : '', High: isNum(x.high) ? Number(x.high) : '' })));
+      if (old !== name) D.entries.forEach(r => { if (r.Report === old) r.Report = name; });
+      return all();
+    },
+    deleteTemplate(_, n) { admin(); D.templates = D.templates.filter(r => r.Report !== n); return all(); },
+    saveEntry(_, e) {
+      const me = need(), p = wp(me, e.patientId);
+      const vals = e.values.filter(v => isNum(v.value)), note = String(e.note || '').trim();
+      if (!vals.length && !note && !e.photoData) fail('Enter at least one value, a note or a photo.');
+      let photo = '';
+      if (e.entryId) { const old = D.entries.find(r => r.EntryID === e.entryId && !r.DelID); photo = !e.photoData && e.keepPhoto && old ? old.Photo : ''; D.entries = D.entries.filter(r => !(r.EntryID === e.entryId && !r.DelID)); }
+      if (e.photoData) { photo = 'F' + Date.now(); D.photos[photo] = e.photoData; }
+      const id = e.entryId || 'E' + Date.now();
+      (vals.length ? vals : [{ parameter: 'Note only', value: '', unit: '' }]).forEach(v => D.entries.push({ EntryID: id, PatientID: p.ID, Patient: p.Name, Date: e.date, Report: e.report, Parameter: v.parameter, Value: v.value === '' ? '' : Number(v.value), Unit: v.unit, Note: note, Photo: photo, SavedBy: me.Name }));
+      return all();
+    },
+    deleteEntry(_, id) { const me = need(), r = liveRows('entries').find(x => x.EntryID === id); wp(me, r.PatientID); mark('entries', x => x.EntryID === id, 'D' + Date.now(), me.Name); return all(); },
+    getPhoto(_, id) { if (!D.photos[id]) fail('Photo not found.'); return D.photos[id]; },
+    saveMed(_, m) {
+      const me = need(), p = wp(me, m.patientId); if (!String(m.medicine || '').trim()) fail('Enter the medicine name.');
+      const rep = ['daily', 'weekly', 'monthly', 'cycle'].includes(m.repeat) ? m.repeat : '';
+      const times = (m.times || []).filter(t => /^\d\d:\d\d$/.test(t)).filter((t, i, a) => a.indexOf(t) === i).sort();
+      const days = rep === 'weekly' ? (m.days || []).map(Number).sort().join(',') : rep === 'monthly' ? String(m.days) : rep === 'cycle' ? Object.keys(m.days || {}).sort().filter(k => m.days[k].length).map(k => k + '=' + m.days[k].slice().sort().join('')).join(';') : '';
+      if (rep === 'cycle' && !m.start) fail('Enter the start date.');
+      if (rep === 'cycle' && !days) fail('Choose the weeks.');
+      if (rep === 'weekly' && !days) fail('Choose the days.');
+      if (m.remind && (!rep || !times.length)) fail('Add a time for the reminder.');
+      const row = { PatientID: p.ID, Patient: p.Name, Medicine: m.medicine.trim(), Dose: m.dose, Start: m.start, Stop: m.stop, Note: m.note,
+        Repeat: rep, Days: rep ? days : '', Times: rep ? times.join(',') : '', Remind: String(m.remind || '').trim().toLowerCase() };
+      if (m.id) Object.assign(D.meds.find(x => x.ID === m.id), row); else D.meds.push(Object.assign({ ID: 'M' + Date.now() }, row));
+      return all();
+    },
+    deleteMed(_, id) { const me = need(), m = liveRows('meds').find(x => x.ID === id); wp(me, m.PatientID); mark('meds', r => r.ID === id, 'D' + Date.now(), me.Name); return all(); },
+    restoreItem(_, del) {
+      admin();
+      const gone = {}; D.patients.forEach(p => { if (p.DelID) gone[p.ID] = p.DelID; });
+      if (D.entries.concat(D.meds).some(r => r.DelID === del && gone[r.PatientID] && gone[r.PatientID] !== del)) fail('This person is in the Trash. Restore the person first.');
+      ['patients', 'entries', 'meds'].forEach(k => D[k].forEach(r => { if (r.DelID === del) { delete r.DelID; delete r.DeletedAt; delete r.DeletedBy; } }));
+      return all();
+    },
+    purgeItem(_, del) { admin(); ['patients', 'entries', 'meds'].forEach(k => D[k] = D[k].filter(r => r.DelID !== del)); return all(); },
+    saveUser(_, u) {
+      admin(); if (!String(u.name || '').trim()) fail('Enter a name.');
+      if (u.id) { const x = D.users.find(q => q.ID === u.id); if (x.Role === 'admin' && u.role !== 'admin' && D.users.filter(q => q.Role === 'admin').length < 2) fail('There must be at least one admin.'); x.Name = u.name.trim(); x.Role = u.role; }
+      else D.users.push({ ID: 'U' + Date.now(), Name: u.name.trim(), Role: u.role });
+      return all();
+    },
+    removeUser(_, id) { const me = admin(); if (id === me.ID) fail('You can’t remove yourself.'); D.patients.forEach(p => { if (p.Owner === id) p.Owner = me.ID; }); D.users = D.users.filter(u => u.ID !== id); return all(); },
+    backupNow() { admin(); D.backup = stamp(); return all(); },
+    importData(_, data) {
+      const me = admin(); let np = 0;
+      data.entries.forEach((e, i) => {
+        let p = liveRows('patients').find(x => x.Name.toLowerCase() === e.patient.toLowerCase());
+        if (!p) { p = { ID: 'P' + Date.now() + i, Name: e.patient, Age: '', Sex: '', Phone: '', Notes: 'Imported', Owner: me.ID, Visibility: 'private' }; D.patients.push(p); np++; }
+        e.values.forEach(v => { if (!D.templates.some(t => t.Report === e.report && t.Parameter === v.parameter)) D.templates.push({ Report: e.report, Parameter: v.parameter, Unit: v.unit, Low: '', High: '' }); });
+        const id = 'E' + Date.now() + '_' + i;
+        (e.values.length ? e.values : [{ parameter: 'Note only', value: '', unit: '' }]).forEach(v => D.entries.push({ EntryID: id, PatientID: p.ID, Patient: p.Name, Date: e.date, Report: e.report, Parameter: v.parameter, Value: v.value, Unit: v.unit, Note: e.note, Photo: '', SavedBy: me.Name + ' (import)' }));
+      });
+      return Object.assign(all(), { summary: { reports: data.entries.length, patients: np } });
+    }
+  };
+  return api;
+})();
+
+/* ================= start ================= */
+if (window.Chart) { Chart.defaults.font.family = '"Red Hat Text", system-ui, sans-serif'; Chart.defaults.font.size = 14; Chart.defaults.color = '#4d6890'; }
+$('modal').onclick = e => { if (e.target.id === 'modal') softClose(); };
+$('mbox').addEventListener('input', () => { mDirty = true; });
+addEventListener('beforeunload', e => { if (V.dirty) { e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('click', e => { if (!e.target.closest('.mw')) closeMenus(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { softClose(); closeMenus(); } });
+addEventListener('unhandledrejection', e => e.preventDefault()); // errors are already shown by call()
+$('auth').onclick = () => leave(() => loggedIn() ? logout() : loginBox());
+let resizeT; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (V.screen === 'patient' && V.tab === 'graph') render(); if (V.screen === 'settings') equalBoxes(); }, 250); });
+if (!live) {
+  $('demo').style.display = 'block'; document.body.classList.add('demo');
+  document.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => leave(() => { Demo.role = b.dataset.demo; api('getAll').then(d => { take(d); V.edit = null; render(); }); }));
+  api('getAll').then(d => { take(d); render(); });
+} else {
+  PIN = store.get('ht_pin');
+  const open = () => api('getAll').then(d => { if (d.needSetup) return setupScreen(); take(d); render(); });
+  open().catch(() => { PIN = ''; store.set('ht_pin', ''); open().catch(e => { $('app').innerHTML = `<div class="empty">${esc(clean(String(e && e.message || e)))}</div>`; }); });
+}
+}
+</script>
+</body>
+</html>
