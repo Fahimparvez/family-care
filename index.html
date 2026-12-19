@@ -150,6 +150,11 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
 .file{position:relative;overflow:hidden}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
 .narrow{max-width:420px;margin:40px auto}
+.pname{font-size:clamp(21px,1.2vw + 17px,28px);overflow-wrap:anywhere}
+.emg{border-left:4px solid var(--hot)}.emg .el{padding:3px 0}.emg a{color:var(--navy2);font-weight:600;text-decoration:none}
+.tick{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink);cursor:pointer}.tick input{width:20px;height:20px;min-height:0;accent-color:var(--navy2);flex:none}
+.rrow{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:8px}
+@media(max-width:480px){.tabs.t5{flex-wrap:wrap}.tabs.t5 button{flex:1 1 calc((100% - 8px)/3)}}
 .sec-h{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .sec-h h3{flex:1;font-size:18px}
 .li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -177,7 +182,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
 <script>
 {
 /* ================= state ================= */
-const S = { me: { role: 'public' }, patients: [], templates: [], entries: [], meds: [], owners: {}, trash: [], users: [], backup: {} };
+const S = { me: { role: 'public' }, patients: [], templates: [], entries: [], meds: [], cycles: [], owners: {}, trash: [], users: [], backup: {} };
 const V = { screen: 'patients', pid: null, tab: 'hist', edit: null, search: '', report: '', sel: {}, perRow: 2, range: 'all', hist: '', photo: null, keepPhoto: true, date: '', draft: null };
 let PIN = '', charts = [];
 const $ = id => document.getElementById(id);
@@ -220,7 +225,7 @@ function api(fn, ...args) {
 }
 const clean = m => String(m || 'Something went wrong.').replace(/^.*?(LOCKED:|PIN:)/, '$1').replace(/^(Error|Exception):\s*/, '').replace(/^(PIN|LOCKED):\s*/, '');
 function take(d) {
-  ['patients', 'templates', 'entries', 'meds'].forEach(k => S[k] = d[k] || []);
+  ['patients', 'templates', 'entries', 'meds', 'cycles'].forEach(k => S[k] = d[k] || []);
   S.me = d.me; S.owners = d.owners || {}; S.trash = d.trash || []; S.users = d.users || []; S.backup = d.backup || {};
 }
 async function call(fn, args, okMsg) {
@@ -452,13 +457,15 @@ function rHome() {
   document.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => go('patient', b.dataset.pid));
   document.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { go('patient', b.dataset.rp); if (!V.dirty) { V.tab = 'hist'; render(); } });
   document.querySelectorAll('[data-add]').forEach(b => b.onclick = ev => { ev.stopPropagation(); go('patient', b.dataset.add); });
-  bindMenus('data-pm', id => {
-    const p = S.patients.find(x => x.ID === id);
-    const pub = p.Visibility === 'public';
-    return [['Edit details', () => patientForm(p)],
-      [pub ? 'Make private' : 'Make public', () => call('setVisibility', [p.ID, pub ? 'private' : 'public'], pub ? 'Now private' : 'Now public').then(render)],
-      ['Delete person', () => confirmBox(`Move ${p.Name} and all their reports and medicines to the Trash? The admin can restore them for 30 days.`, () => call('deletePatient', [p.ID], 'Moved to Trash').then(render), 'Move to Trash'), true]];
-  });
+  bindMenus('data-pm', id => personItems(S.patients.find(x => x.ID === id)));
+}
+// the ⋮ menu of a person: on the People list and on the person's own page
+function personItems(p) {
+  const pub = p.Visibility === 'public';
+  return [['Edit details', () => patientForm(p)],
+    [pub ? 'Make private' : 'Make public', () => call('setVisibility', [p.ID, pub ? 'private' : 'public'], pub ? 'Now private' : 'Now public').then(render)],
+    ['Delete person', () => confirmBox(`Move ${p.Name} and all their reports and medicines to the Trash? The admin can restore them for 30 days.`,
+      () => call('deletePatient', [p.ID], 'Moved to Trash').then(() => V.screen === 'patient' ? go('patients', null) : render()), 'Move to Trash'), true]];
 }
 function patientForm(p) {
   p = p || { Visibility: 'private' };
@@ -472,6 +479,19 @@ function patientForm(p) {
       </div>
       <div><label for="f-phone">Phone</label><input id="f-phone" inputmode="tel" value="${esc(p.Phone)}"></div>
       <div><label for="f-notes">Notes</label><textarea id="f-notes" rows="2">${esc(p.Notes)}</textarea></div>
+      <div class="grid2" style="grid-template-columns:1fr 1fr">
+        <div><label for="f-h">Height (cm)</label><input id="f-h" inputmode="decimal" value="${esc(p.Height)}"></div>
+        <div><label for="f-blood">Blood group</label><select id="f-blood">${['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(b => `<option ${b === p.Blood ? 'selected' : ''}>${b}</option>`).join('')}</select></div>
+      </div>
+      <div><label for="f-allergy">Allergies</label><input id="f-allergy" value="${esc(p.Allergy)}"></div>
+      <div class="grid2" style="grid-template-columns:1fr 1fr">
+        <div><label for="f-doc">Doctor</label><input id="f-doc" value="${esc(p.Doctor)}"></div>
+        <div><label for="f-docp">Doctor phone</label><input id="f-docp" inputmode="tel" value="${esc(p.DoctorPhone)}"></div>
+      </div>
+      <div class="grid2" style="grid-template-columns:1fr 1fr">
+        <div><label for="f-con">Emergency contact</label><input id="f-con" placeholder="Fahim (son)" value="${esc(p.Contact)}"></div>
+        <div><label for="f-conp">Contact phone</label><input id="f-conp" inputmode="tel" value="${esc(p.ContactPhone)}"></div>
+      </div>
       <div><label>Who can see this person?</label>
         <div class="checks">
           <label class="chip ${p.Visibility !== 'public' ? 'on' : ''}"><input type="radio" name="f-vis" value="private" ${p.Visibility !== 'public' ? 'checked' : ''}>Private</label>
@@ -491,8 +511,11 @@ function patientForm(p) {
   $('f-cancel').onclick = () => modal('');
   $('f-save').onclick = async () => {
     const data = { id: p.ID, name: $('f-name').value, age: $('f-age').value, sex: $('f-sex').value, phone: $('f-phone').value, notes: $('f-notes').value,
-      visibility: document.querySelector('[name=f-vis]:checked').value, owner: $('f-owner') ? $('f-owner').value : '' };
+      visibility: document.querySelector('[name=f-vis]:checked').value, owner: $('f-owner') ? $('f-owner').value : '',
+      height: $('f-h').value.trim(), blood: $('f-blood').value, allergy: $('f-allergy').value, doctor: $('f-doc').value, doctorPhone: $('f-docp').value,
+      contact: $('f-con').value, contactPhone: $('f-conp').value };
     if (!data.name.trim()) return toast('Enter a name.', true);
+    if (data.height && !(Number(data.height) >= 30 && Number(data.height) <= 250)) return toast('Height must be in cm, for example 165.', true);
     await call('savePatient', [data], p.ID ? 'Saved' : 'Person added');
     modal('');
     if (!p.ID) { const n = S.patients.filter(x => x.Name === data.name.trim()).pop(); if (n) return go('patient', n.ID); }
@@ -504,28 +527,71 @@ function patientForm(p) {
 function rPatient() {
   const p = patient();
   const w = canWriteP(p);
-  if (V.tab === 'add' && !w) V.tab = 'hist';
-  const tabs = (w ? [['add', V.edit ? 'Edit report' : 'Add report']] : []).concat([['hist', 'History'], ['graph', 'Graphs'], ['meds', 'Medicines']]);
+  const cyc = w && p.Sex === 'Female';
+  if ((V.tab === 'add' && !w) || (V.tab === 'cyc' && !cyc)) V.tab = 'hist';
+  const tabs = (w ? [['add', V.edit ? 'Edit report' : 'Add report']] : []).concat([['hist', 'History'], ['graph', 'Graphs'], ['meds', 'Medicines']], cyc ? [['cyc', 'Cycle']] : []);
   $('app').innerHTML = `
     <button class="out" id="back">← All people</button>
     <div class="row" style="margin-top:16px">
       ${avatar(p.Name)}
-      <div class="grow"><h2>${esc(p.Name)}</h2>
-        <div class="mute">${[p.Age && p.Age + ' yrs', p.Sex, p.Phone].filter(Boolean).map(esc).join(' · ')}</div></div>
+      <div class="grow" style="min-width:0"><h2 class="pname">${esc(p.Name)}</h2>
+        <div class="mute">${segs([p.Age && p.Age + ' yrs', p.Sex, p.Phone])}</div></div>
       ${loggedIn() ? `<span class="pside">${visTag(p)}${w ? '' : `<span class="eye" title="View only">${EYE}</span>`}</span>` : ''}
+      ${w ? dots('data-pp', p.ID) : ''}
     </div>
-    <div class="tabs">${tabs.map(t => `<button data-tab="${t[0]}" class="${V.tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div>
+    ${emergencyCard(p)}
+    <div class="tabs ${tabs.length > 4 ? 't5' : ''}">${tabs.map(t => `<button data-tab="${t[0]}" class="${V.tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div>
     <div id="tab"></div>`;
   $('back').onclick = () => go('patients', null);
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (b.dataset.tab === V.tab) return; leave(() => { V.tab = b.dataset.tab; if (V.tab !== 'add') { V.edit = null; V.photo = null; V.date = ''; } render(); }); });
-  ({ add: tAdd, hist: tHist, graph: tGraph, meds: tMeds })[V.tab]();
+  if ($('e-copy')) $('e-copy').onclick = () => copyText(emergencyText(p));
+  if (w) bindMenus('data-pp', () => personItems(p));
+  ({ add: tAdd, hist: tHist, graph: tGraph, meds: tMeds, cyc: tCycle })[V.tab]();
+}
+
+/* ---------- emergency card (logged in only) ---------- */
+function latestOf(pid, test) {   // newest value of a test, e.g. BMI, or any test in a group, e.g. 'Blood sugar'
+  const rows = S.entries.filter(r => r.PatientID === pid && isNum(r.Value) && (r.Parameter === test || String(r.Report).toLowerCase() === test.toLowerCase()));
+  return rows.sort((a, b) => a.Date < b.Date ? 1 : a.Date > b.Date ? -1 : 0)[0];
+}
+const shortDate = d => d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) : '';
+function emergencyBits(p) {
+  const sugar = latestOf(p.ID, 'Blood sugar'), bmi = latestOf(p.ID, 'BMI');
+  return {
+    top: [p.Blood && ['Blood group', p.Blood], sugar && ['Sugar', sugar.Value + ' ' + (sugar.Unit || '') + ' (' + sugar.Parameter + ', ' + shortDate(sugar.Date) + ')', flag(sugar.Report, sugar.Parameter, sugar.Value)],
+      bmi && ['BMI', bmi.Value + ' (' + shortDate(bmi.Date) + ')', flag(bmi.Report, bmi.Parameter, bmi.Value)]].filter(Boolean),
+    rows: [p.Allergy && ['Allergy', p.Allergy, ''], (p.Doctor || p.DoctorPhone) && ['Doctor', p.Doctor, p.DoctorPhone],
+      (p.Contact || p.ContactPhone) && ['Contact', p.Contact, p.ContactPhone]].filter(Boolean)
+  };
+}
+function emergencyCard(p) {
+  if (!loggedIn()) return '';
+  const b = emergencyBits(p);
+  if (!b.top.length && !b.rows.length) return '';
+  const tel = n => `<a href="tel:${esc(String(n).replace(/[^\d+]/g, ''))}">${esc(n)}</a>`;
+  return `<div class="card emg" style="margin-top:14px"><div class="sec-h" style="margin-bottom:4px"><h3>Emergency</h3><span class="grow"></span><button class="out" id="e-copy">Copy</button></div>
+    ${b.top.length ? `<div class="el">${b.top.map(x => `${x[0]}: <b${x[2] ? ' style="color:var(--hot)"' : ''}>${esc(x[1])}</b>`).join(' · ')}</div>` : ''}
+    ${b.rows.map(x => `<div class="el">${x[0]}: ${[x[1] && esc(x[1]), x[2] && tel(x[2])].filter(Boolean).join(' · ')}</div>`).join('')}</div>`;
+}
+function emergencyText(p) {
+  const b = emergencyBits(p);
+  return [p.Name + ' · Emergency info'].concat(b.top.map(x => x[0] + ': ' + x[1]), b.rows.map(x => x[0] + ': ' + [x[1], x[2]].filter(Boolean).join(' · '))).join('\n');
+}
+function copyText(t) {
+  const done = () => toast('Copied');
+  const old = () => { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select();
+    try { document.execCommand('copy') ? done() : toast('Could not copy.', true); } catch (e) { toast('Could not copy.', true); } a.remove(); };
+  try { navigator.clipboard.writeText(t).then(done, old); } catch (e) { old(); }
 }
 
 function tAdd() {
   const T = templates(), names = Object.keys(T);
   const e = V.edit;
   if (e) V.report = e.report;
+  if (!V.report) V.report = store.get('fc_group_' + V.pid);   // the group used last time for this person
   if (!V.report || (!T[V.report] && !e)) V.report = names[0] || '';
+  const autoBmi = x => x.Parameter === 'BMI' && params.some(y => y.Parameter === 'Weight');
+  const hasH = Number((patient() || {}).Height) > 0;
   const params = T[V.report] || (e ? e.vals.map(x => ({ Parameter: x.p, Unit: x.u, Low: '', High: '' })) : []);
   const old = {}; if (e) e.vals.forEach(x => old[x.p] = x.v);
   const hasOld = e && e.photo && V.keepPhoto;
@@ -540,7 +606,8 @@ function tAdd() {
         const lo = isNum(x.Low), hi = isNum(x.High);
         const hint = lo || hi ? 'Normal: ' + rangeTxt(x.Low, x.High) : 'Normal range not set';
         return `<div><label for="a-v${i}">${esc(x.Parameter)} ${x.Unit ? '(' + esc(x.Unit) + ')' : ''}</label>
-          <input id="a-v${i}" data-p="${esc(x.Parameter)}" data-u="${esc(x.Unit)}" inputmode="decimal" value="${esc(old[x.Parameter])}">
+          ${autoBmi(x) ? `<input id="a-v${i}" disabled placeholder="${hasH ? 'Calculated from weight and height' : 'Add height in Edit details'}" value="${esc(old[x.Parameter])}">`
+            : `<input id="a-v${i}" data-p="${esc(x.Parameter)}" data-u="${esc(x.Unit)}" inputmode="decimal" value="${esc(old[x.Parameter])}">`}
           <div class="mute" style="font-size:14px">${esc(hint)}</div></div>`;
       }).join('')}</div>
       <div style="margin-top:12px"><label for="a-note">Note</label><textarea id="a-note" rows="3">${esc(e ? e.note : '')}</textarea></div>
@@ -574,6 +641,7 @@ function tAdd() {
     if (bad) return toast(`“${bad.parameter}” must be a number.`, true);
     if (!$('a-date').value) return toast('Pick a date.', true);
     await call('saveEntry', [{ entryId: e && e.id, patientId: V.pid, date: $('a-date').value, report: V.report, values, note: $('a-note').value, photoData: V.photo || '', keepPhoto: !!(e && V.keepPhoto) }], e ? 'Changes saved' : 'Report saved');
+    store.set('fc_group_' + V.pid, V.report);
     Object.assign(V, { edit: null, photo: null, date: '', keepPhoto: true, tab: 'hist', dirty: false }); render();
   };
 }
@@ -706,8 +774,36 @@ const schedTxt = m => {
   return when + ' · ' + listOf(m.Times).map(t12).join(', ');
 };
 const medArgs = (m, o) => Object.assign({ id: m.ID, patientId: V.pid, medicine: m.Medicine, dose: m.Dose, start: m.Start, stop: m.Stop, note: m.Note,
-  repeat: m.Repeat || '', days: m.Repeat === 'weekly' ? listOf(m.Days).map(Number) : m.Repeat === 'cycle' ? cycOf(m.Days) : m.Days, times: listOf(m.Times), remind: m.Remind || '', tz: TZ }, o);
+  repeat: m.Repeat || '', days: m.Repeat === 'weekly' ? listOf(m.Days).map(Number) : m.Repeat === 'cycle' ? cycOf(m.Days) : m.Days, times: listOf(m.Times), remind: !!m.Remind, tz: TZ }, o);
 const BELL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+const rems = p => { try { const a = JSON.parse(p.Remind || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+function remCard(p) {
+  const r = rems(p);
+  return `<div class="card"><div class="sec-h" style="margin-bottom:4px"><h3>Reminders</h3><span class="grow"></span><button class="out" id="r-edit">Edit</button></div>
+    <div class="mute">${r.length ? r.map(x => esc(x.to) + (x.call ? ' (' + esc(x.call) + ')' : '')).join(' · ') : 'No Gmail added.'}</div></div>`;
+}
+function bindRem(p) { if ($('r-edit')) $('r-edit').onclick = () => remForm(p); }
+function remForm(p) {
+  const r = rems(p).concat([{}, {}, {}]).slice(0, 3);
+  modal(`<h3>Reminder Gmails</h3>
+    <div style="margin:14px 0">
+      <div class="rrow"><label>Gmail</label><label>Name in mail</label></div>
+      ${r.map((x, i) => `<div class="rrow"><input id="r-to${i}" type="email" inputmode="email" aria-label="Gmail ${i + 1}" placeholder="name@gmail.com" value="${esc(x.to)}">
+        <input id="r-call${i}" aria-label="Name in mail ${i + 1}" placeholder="আব্বু" value="${esc(x.call)}"></div>`).join('')}
+      <div class="mute" style="font-size:14px">Leave the name empty for ${esc(p.Name)}’s own Gmail.</div>
+    </div>
+    <div class="row"><button class="out grow" id="r-cancel">Cancel</button><button class="grow" id="r-save" data-save>Save</button></div>`);
+  $('r-to0').focus();
+  $('r-cancel').onclick = () => modal('');
+  $('r-save').onclick = async () => {
+    const list = [0, 1, 2].map(i => ({ to: $('r-to' + i).value.trim(), call: $('r-call' + i).value.trim() })).filter(x => x.to);
+    const bad = list.find(x => !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(x.to));
+    if (bad) return toast('Check the Gmail address: ' + bad.to, true);
+    await call('saveReminders', [p.ID, list], 'Saved');
+    modal(''); render();
+  };
+}
+
 function tMeds() {
   const w = canWriteP(patient());
   const all = S.meds.filter(m => m.PatientID === V.pid);
@@ -719,15 +815,66 @@ function tMeds() {
     [['Delete', () => confirmBox(`Move ${m.Medicine} to the Trash?`, () => call('deleteMed', [m.ID], 'Moved to Trash').then(render), 'Move to Trash'), true]]);
   const line = m => `<div class="li"><div class="grow"><b>${esc(m.Medicine)}</b>${m.Dose ? ` <span class="mute">· ${esc(m.Dose)}</span>` : ''}
       <div class="mute" style="font-size:14px">${m.Start ? (m.Stop ? `${esc(fd(m.Start))} to ${esc(fd(m.Stop))}` : `Since ${esc(fd(m.Start))}`) : m.Stop ? `Stopped ${esc(fd(m.Stop))}` : ''}${m.Note ? ' · ' + esc(m.Note) : ''}</div>
-      ${schedTxt(m) ? `<div class="mute" style="font-size:14px">${esc(schedTxt(m))}${m.Remind ? ` <span class="bell" title="Reminder to ${esc(m.Remind)}">${BELL}<span class="sr">Reminder on</span></span>` : ''}</div>` : ''}</div>
+      ${schedTxt(m) ? `<div class="mute" style="font-size:14px">${esc(schedTxt(m))}${m.Remind ? ` <span class="bell" title="Reminder on">${BELL}<span class="sr">Reminder on</span></span>` : ''}</div>` : ''}</div>
       ${items(m).length ? dots('data-mm', m.ID) : ''}</div>`;
-  $('tab').innerHTML = `
+  $('tab').innerHTML = `${w ? remCard(patient()) : ''}
     <div class="card"><div class="sec-h"><h3>Taking now</h3>${w ? '<button id="m-add">Add medicine</button>' : ''}</div>
       ${now.map(line).join('') || '<p class="mute" style="margin:0">No medicines added.</p>'}</div>
     ${past.length ? `<div class="card"><div class="sec-h"><h3>Stopped</h3></div>${past.map(line).join('')}</div>` : ''}`;
   if ($('m-add')) $('m-add').onclick = () => medForm();
+  if (w) bindRem(patient());
   bindMenus('data-mm', id => items(all.find(m => m.ID === id)));
 }
+/* ---------- Cycle (period dates) ---------- */
+const dayDiff = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 86400000);
+function cycleInfo(list) {   // same rule as the reminder in Code.gs
+  const starts = [...new Set(list.map(c => c.Start).filter(Boolean))].sort();
+  const gaps = starts.slice(1).map((d, i) => dayDiff(starts[i], d)).filter(g => g >= 15 && g <= 60).slice(-6);
+  const lens = list.filter(c => c.Start && c.End).map(c => dayDiff(c.Start, c.End) + 1);
+  const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;
+  const cycle = avg(gaps);
+  let next = '';
+  if (cycle) { let d = addDays(starts[starts.length - 1], cycle); while (ymd(d) < today()) d = addDays(ymd(d), cycle); next = ymd(d); }
+  return { cycle, period: avg(lens.slice(-6)), next };
+}
+function tCycle() {
+  const p = patient();
+  const list = S.cycles.filter(c => c.PatientID === V.pid).sort((a, b) => a.Start < b.Start ? 1 : -1);
+  const info = cycleInfo(list);
+  const items = c => [['Edit', () => cycleForm(c)], ['Delete', () => confirmBox(`Move the period of ${fd(c.Start)} to the Trash?`, () => call('deleteCycle', [c.ID], 'Moved to Trash').then(render), 'Move to Trash'), true]];
+  $('tab').innerHTML = `${remCard(p)}
+    <div class="card"><div class="sec-h"><h3>Cycle</h3><span class="grow"></span><button id="c-add">Add period</button></div>
+      ${info.cycle ? `<div class="el">Next expected: <b>${esc(fd(info.next))}</b></div><div class="el">Average cycle: <b>${info.cycle} days</b></div>
+        ${info.period ? `<div class="el">Average period: <b>${info.period} days</b></div>` : ''}`
+        : `<p class="mute" style="margin:0">${list.length ? 'Add one more period to see the next expected date.' : 'No periods added.'}</p>`}
+    </div>
+    ${list.length ? `<div class="card"><div class="sec-h"><h3>History</h3></div>${list.map(c => `<div class="li"><div class="grow"><b>${esc(fd(c.Start))}${c.End ? ' – ' + esc(fd(c.End)) : ''}</b>
+      ${c.End || c.Note ? `<div class="mute" style="font-size:14px">${[c.End && (dayDiff(c.Start, c.End) + 1) + ' days', c.Note && esc(c.Note)].filter(Boolean).join(' · ')}</div>` : ''}</div>${dots('data-cm', c.ID)}</div>`).join('')}</div>` : ''}`;
+  $('c-add').onclick = () => cycleForm();
+  bindRem(p);
+  bindMenus('data-cm', id => items(list.find(c => c.ID === id)));
+}
+function cycleForm(c) {
+  c = c || {};
+  modal(`<h3>${c.ID ? 'Edit period' : 'Add period'}</h3>
+    <div style="display:grid;gap:10px;margin:14px 0">
+      <div class="grid2" style="grid-template-columns:1fr 1fr">
+        <div><label for="c-start">Start date *</label><input id="c-start" type="date" value="${esc(c.Start || (c.ID ? '' : today()))}"></div>
+        <div><label for="c-end">End date</label><input id="c-end" type="date" value="${esc(c.End)}"></div>
+      </div>
+      <div><label for="c-note">Note</label><input id="c-note" value="${esc(c.Note)}"></div>
+    </div>
+    <div class="row"><button class="out grow" id="c-cancel">Cancel</button><button class="grow" id="c-save" data-save>Save</button></div>`);
+  $('c-cancel').onclick = () => modal('');
+  $('c-save').onclick = async () => {
+    const start = $('c-start').value, end = $('c-end').value;
+    if (!start) return toast('Pick the start date.', true);
+    if (end && end < start) return toast('The end date must be on or after the start date.', true);
+    await call('saveCycle', [{ id: c.ID, patientId: V.pid, start, end, note: $('c-note').value, tz: TZ }], 'Saved');
+    modal(''); render();
+  };
+}
+
 function medForm(m) {
   m = m || {};
   const rep = m.Repeat || '', wd = m.Repeat === 'weekly' ? listOf(m.Days).map(Number) : [];
@@ -749,7 +896,7 @@ function medForm(m) {
         <div id="m-mdw"><label for="m-md">Day of the month</label><select id="m-md">${Array.from({ length: 31 }, (_, i) => `<option ${String(i + 1) === String(m.Repeat === 'monthly' ? m.Days : '') ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></div>
         <div><label>Times</label><div id="m-times">${(listOf(m.Times).length ? listOf(m.Times) : ['']).map(timeRow).join('')}</div>
           <div class="row"><button class="out" id="m-addt">Add time</button></div></div>
-        <div><label for="m-rem">Remind (Gmail)</label><input id="m-rem" type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com" value="${esc(m.Remind)}"></div>
+        <label class="tick"><input type="checkbox" id="m-rem" ${m.ID ? (m.Remind ? 'checked' : '') : 'checked'}>Send reminder</label>
       </div>
       <div><label for="m-note">Note</label><input id="m-note" value="${esc(m.Note)}"></div>
     </div>
@@ -800,12 +947,10 @@ function medForm(m) {
     if (repeat === 'cycle' && !Object.keys(cyc).length) return toast('Choose the weeks.', true);
     const empty = repeat === 'cycle' && Object.keys(cyc).sort().find(k => !cyc[k].length);
     if (empty) return toast(`Choose at least one day in Week ${empty}.`, true);
-    const remind = repeat ? $('m-rem').value.trim() : '';
+    const remind = !!repeat && times.length > 0 && $('m-rem').checked;
     if (repeat === 'weekly' && !days.length) return toast('Choose the days.', true);
-    if (remind && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(remind)) return toast('Check the Gmail address.', true);
-    if (remind && !times.length) return toast('Add a time for the reminder.', true);
     await call('saveMed', [{ id: m.ID, patientId: V.pid, medicine: $('m-name').value, dose: $('m-dose').value, start: $('m-start').value, stop: $('m-stop').value, note: $('m-note').value,
-      repeat, days, times: repeat ? times : [], remind, tz: TZ }], 'Medicine saved');
+      repeat, days, times: repeat ? times : [], remind, tz: TZ }], remind && !rems(patient()).length ? 'Saved. Add a Gmail in Reminders to get mails.' : 'Medicine saved');
     modal(''); render();
   };
 }
@@ -1049,7 +1194,7 @@ async function readImport(file) {
 
 /* ================= demo backend (preview only; the real app uses Code.gs) ================= */
 const Demo = (() => {
-  const D = { patients: [], templates: [], entries: [], meds: [], photos: {},
+  const D = { patients: [], templates: [], entries: [], meds: [], cycles: [], photos: {},
     users: [{ ID: 'U1', Name: 'Admin', Role: 'admin' }, { ID: 'U2', Name: 'Rina', Role: 'editor' }] };
   const fail = m => { throw new Error(m); };
   const stamp = () => today() + ' ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
@@ -1062,19 +1207,25 @@ const Demo = (() => {
   const wp = (me, pid) => { const p = liveRows('patients').find(x => x.ID === pid); if (!p) fail('Person not found.'); if (!canWrite(me, p)) fail('You can only change the people you added.'); return p; };
   const mark = (k, test, del, by) => D[k].forEach(r => { if (!r.DelID && test(r)) Object.assign(r, { DelID: del, DeletedAt: stamp(), DeletedBy: by }); });
   [['CBC', 'Hemoglobin', 'g/dL', 13, 17], ['CBC', 'WBC', 'x10^3/uL', 4, 11], ['CBC', 'Platelets', 'x10^3/uL', 150, 400], ['CBC', 'Neutrophils', '%', 40, 75],
-    ['Blood Sugar', 'Fasting', 'mmol/L', 3.9, 6.1], ['Blood Sugar', 'HbA1c', '%', '', 5.7], ['Vitals', 'Weight', 'kg', '', ''], ['Vitals', 'BP Systolic', 'mmHg', 90, 130]]
+    ['Blood sugar', 'Fasting', 'mmol/L', 3.9, 5.5], ['Blood sugar', '2h after meal', 'mmol/L', '', 7.8], ['Blood sugar', 'HbA1c', '%', '', 5.7],
+    ['Weight', 'Weight', 'kg', '', ''], ['Weight', 'BMI', 'kg/m²', 18.5, 22.9], ['Oxygen', 'SpO2', '%', 95, ''], ['Activity', 'Steps', 'steps', 8000, ''], ['Activity', 'Calories', 'kcal', '', ''],
+    ['Vitals', 'BP Systolic', 'mmHg', 90, 130]]
     .forEach(s => D.templates.push({ Report: s[0], Parameter: s[1], Unit: s[2], Low: s[3], High: s[4] }));
-  D.patients.push({ ID: 'P1', Name: 'Karim Ahmed', Age: 62, Sex: 'Male', Phone: '01700000000', Notes: '', Owner: 'U1', Visibility: 'public' });
+  D.patients.push({ ID: 'P1', Name: 'Karim Ahmed', Age: 62, Sex: 'Male', Phone: '01700000000', Notes: '', Owner: 'U1', Visibility: 'public', Height: 168, Blood: 'B+', Allergy: 'Penicillin',
+    Doctor: 'Dr. Rahman', DoctorPhone: '01711000000', Contact: 'Fahim (son)', ContactPhone: '01812000000', Remind: JSON.stringify([{ to: 'fahim@gmail.com', call: 'আব্বু' }]) });
   D.patients.push({ ID: 'P2', Name: 'Nasrin Akter', Age: 54, Sex: 'Female', Phone: '01800000000', Notes: '', Owner: 'U2', Visibility: 'private' });
   D.patients.push({ ID: 'P3', Name: 'Rahim Uddin', Age: 35, Sex: 'Male', Phone: '01900000000', Notes: '', Owner: 'U2', Visibility: 'public' });
   let seq = 0;
   const add = (pid, d, rep, vals, note, by) => { const p = D.patients.find(x => x.ID === pid), id = 'E' + (++seq); Object.keys(vals).forEach(k => { const t = D.templates.find(x => x.Report === rep && x.Parameter === k); D.entries.push({ EntryID: id, PatientID: pid, Patient: p.Name, Date: d, Report: rep, Parameter: k, Value: vals[k], Unit: t ? t.Unit : '', Note: note || '', Photo: '', SavedBy: by }); }); };
   const hb = [12.1, 11.4, 10.8, 11.6, 12.4, 13.1], wbc = [9.2, 12.5, 14.1, 10.3, 8.1, 7.4], plt = [210, 160, 120, 145, 190, 230], neu = [62, 70, 78, 71, 64, 60];
   [60, 48, 36, 24, 12, 2].forEach((ago, i) => add('P1', daysAgo(ago), 'CBC', { Hemoglobin: hb[i], WBC: wbc[i], Platelets: plt[i], Neutrophils: neu[i] }, i === 2 ? 'Started new medicine' : '', 'Admin'));
-  [55, 25, 3].forEach((ago, i) => add('P1', daysAgo(ago), 'Vitals', { Weight: [71, 69.5, 70.2][i], 'BP Systolic': [138, 128, 124][i] }, '', 'Admin'));
-  [40, 10].forEach((ago, i) => add('P2', daysAgo(ago), 'Blood Sugar', { Fasting: [7.2, 6.4][i], HbA1c: [7.1, 6.6][i] }, '', 'Rina'));
+  [55, 25, 3].forEach((ago, i) => add('P1', daysAgo(ago), 'Weight', { Weight: [71, 69.5, 70.2][i], BMI: [25.2, 24.6, 24.9][i] }, '', 'Admin'));
+  [55, 25, 3].forEach((ago, i) => add('P1', daysAgo(ago), 'Vitals', { 'BP Systolic': [138, 128, 124][i] }, '', 'Admin'));
+  [20, 4].forEach((ago, i) => add('P1', daysAgo(ago), 'Blood sugar', { Fasting: [6.1, 5.8][i] }, '', 'Admin'));
+  [40, 10].forEach((ago, i) => add('P2', daysAgo(ago), 'Blood sugar', { Fasting: [7.2, 6.4][i], HbA1c: [7.1, 6.6][i] }, '', 'Rina'));
+  [86, 58, 30, 2].forEach((ago, i) => D.cycles.push({ ID: 'C' + i, PatientID: 'P2', Patient: 'Nasrin Akter', Start: daysAgo(ago), End: daysAgo(ago - 4), Note: '' }));
   [30, 5].forEach((ago, i) => add('P3', daysAgo(ago), 'Vitals', { Weight: [82, 80.5][i], 'BP Systolic': [142, 133][i] }, '', 'Rina'));
-  D.meds.push({ ID: 'M1', PatientID: 'P1', Patient: 'Karim Ahmed', Medicine: 'Folic acid', Dose: '5 mg', Start: daysAgo(36), Stop: '', Note: '', Repeat: 'daily', Days: '', Times: '08:00', Remind: 'karim@gmail.com' });
+  D.meds.push({ ID: 'M1', PatientID: 'P1', Patient: 'Karim Ahmed', Medicine: 'Folic acid', Dose: '5 mg', Start: daysAgo(36), Stop: '', Note: '', Repeat: 'daily', Days: '', Times: '08:00', Remind: 'yes' });
   D.meds.push({ ID: 'M2', PatientID: 'P1', Patient: 'Karim Ahmed', Medicine: 'Iron syrup', Dose: '10 ml, twice a day', Start: daysAgo(60), Stop: daysAgo(20), Note: '' });
   const all = () => {
     const me = meRow();
@@ -1084,14 +1235,17 @@ const Demo = (() => {
       patients: me ? pats : pats.map(p => ({ ID: p.ID, Name: p.Name, Age: p.Age, Sex: p.Sex, Visibility: 'public' })),
       templates: D.templates,
       entries: liveRows('entries').filter(r => see.has(r.PatientID)).map(r => me ? r : Object.assign({}, r, { SavedBy: '' })),
-      meds: liveRows('meds').filter(r => see.has(r.PatientID)).map(r => canWrite(me, D.patients.find(p => p.ID === r.PatientID)) ? r : Object.assign({}, r, { Remind: '' }))
+      meds: liveRows('meds').filter(r => see.has(r.PatientID)),
+      cycles: me ? liveRows('cycles').filter(c => canWrite(me, D.patients.find(p => p.ID === c.PatientID))) : []
     };
+    if (me) out.patients = out.patients.map(p => canWrite(me, p) ? p : Object.assign({}, p, { Remind: '' }));
     if (me) { out.owners = {}; D.users.forEach(u => out.owners[u.ID] = u.Name); }
     if (me && me.Role === 'admin') {
       const t = {};
       D.patients.filter(r => r.DelID).forEach(r => t[r.DelID] = t[r.DelID] || { id: r.DelID, type: 'Person', label: r.Name, at: r.DeletedAt, by: r.DeletedBy });
       D.entries.filter(r => r.DelID).forEach(r => t[r.DelID] = t[r.DelID] || { id: r.DelID, type: 'Report', label: `${r.Report} · ${r.Date} · ${r.Patient}`, at: r.DeletedAt, by: r.DeletedBy });
       D.meds.filter(r => r.DelID).forEach(r => t[r.DelID] = t[r.DelID] || { id: r.DelID, type: 'Medicine', label: `${r.Medicine} · ${r.Patient}`, at: r.DeletedAt, by: r.DeletedBy });
+      D.cycles.filter(r => r.DelID).forEach(r => t[r.DelID] = t[r.DelID] || { id: r.DelID, type: 'Period', label: `Period · ${r.Start} · ${r.Patient}`, at: r.DeletedAt, by: r.DeletedBy });
       out.trash = Object.values(t); out.users = D.users.map(u => ({ id: u.ID, name: u.Name, role: u.Role })); out.backup = { last: D.backup || '' };
     }
     return out;
@@ -1102,15 +1256,30 @@ const Demo = (() => {
     savePatient(_, p) {
       const me = need(), name = String(p.name || '').trim(); if (!name) fail('Name is required.');
       const vis = p.visibility === 'public' ? 'public' : 'private';
+      const em = { Height: Number(p.height) || '', Blood: p.blood || '', Allergy: p.allergy || '', Doctor: p.doctor || '', DoctorPhone: p.doctorPhone || '', Contact: p.contact || '', ContactPhone: p.contactPhone || '' };
       if (p.id) {
         const cur = wp(me, p.id);
-        Object.assign(cur, { Name: name, Age: p.age, Sex: p.sex, Phone: p.phone, Notes: p.notes, Visibility: vis, Owner: me.Role === 'admin' && p.owner ? p.owner : cur.Owner });
+        Object.assign(cur, em, { Name: name, Age: p.age, Sex: p.sex, Phone: p.phone, Notes: p.notes, Visibility: vis, Owner: me.Role === 'admin' && p.owner ? p.owner : cur.Owner });
         D.entries.concat(D.meds).forEach(r => { if (r.PatientID === p.id) r.Patient = name; });
-      } else D.patients.push({ ID: 'P' + Date.now(), Name: name, Age: p.age, Sex: p.sex, Phone: p.phone, Notes: p.notes, Owner: me.ID, Visibility: vis });
+      } else D.patients.push(Object.assign({ ID: 'P' + Date.now(), Name: name, Age: p.age, Sex: p.sex, Phone: p.phone, Notes: p.notes, Owner: me.ID, Visibility: vis }, em));
       return all();
     },
+    saveReminders(_, pid, list) {
+      const p = wp(need(), pid);
+      if (list.length > 3) fail('Add up to 3 Gmails.');
+      p.Remind = list.length ? JSON.stringify(list.map(x => ({ to: x.to.toLowerCase(), call: x.call }))) : '';
+      return all();
+    },
+    saveCycle(_, c) {
+      const me = need(), p = wp(me, c.patientId);
+      if (!c.start) fail('Pick the start date.');
+      const row = { PatientID: p.ID, Patient: p.Name, Start: c.start, End: c.end || '', Note: String(c.note || '').trim() };
+      if (c.id) Object.assign(D.cycles.find(x => x.ID === c.id), row); else D.cycles.push(Object.assign({ ID: 'C' + Date.now() }, row));
+      return all();
+    },
+    deleteCycle(_, id) { const me = need(), c = liveRows('cycles').find(x => x.ID === id); wp(me, c.PatientID); mark('cycles', r => r.ID === id, 'D' + Date.now(), me.Name); return all(); },
     setVisibility(_, id, v) { wp(need(), id).Visibility = v; return all(); },
-    deletePatient(_, id) { const me = need(); wp(me, id); const del = 'D' + Date.now(); mark('patients', r => r.ID === id, del, me.Name); mark('entries', r => r.PatientID === id, del, me.Name); mark('meds', r => r.PatientID === id, del, me.Name); return all(); },
+    deletePatient(_, id) { const me = need(); wp(me, id); const del = 'D' + Date.now(); mark('patients', r => r.ID === id, del, me.Name); mark('entries', r => r.PatientID === id, del, me.Name); mark('meds', r => r.PatientID === id, del, me.Name); mark('cycles', r => r.PatientID === id, del, me.Name); return all(); },
     saveTemplate(_, t) {
       need(); const name = String(t.name || '').trim(); if (!name) fail('Group name is required.'); if (!t.params.length) fail('Add at least one test.');
       const old = t.oldName || name; if (old !== name && D.templates.some(r => r.Report === name)) fail('A test group with this name already exists.');
@@ -1121,7 +1290,9 @@ const Demo = (() => {
     deleteTemplate(_, n) { admin(); D.templates = D.templates.filter(r => r.Report !== n); return all(); },
     saveEntry(_, e) {
       const me = need(), p = wp(me, e.patientId);
-      const vals = e.values.filter(v => isNum(v.value)), note = String(e.note || '').trim();
+      let vals = e.values.filter(v => isNum(v.value) && v.parameter !== 'BMI'); const note = String(e.note || '').trim();
+      const bt = D.templates.find(t => t.Report === e.report && t.Parameter === 'BMI'), wv = vals.find(v => v.parameter === 'Weight');
+      if (bt && wv && Number(p.Height) > 0) vals = vals.concat([{ parameter: 'BMI', value: Math.round(Number(wv.value) / Math.pow(p.Height / 100, 2) * 10) / 10, unit: bt.Unit }]);
       if (!vals.length && !note && !e.photoData) fail('Enter at least one value, a note or a photo.');
       let photo = '';
       if (e.entryId) { const old = D.entries.find(r => r.EntryID === e.entryId && !r.DelID); photo = !e.photoData && e.keepPhoto && old ? old.Photo : ''; D.entries = D.entries.filter(r => !(r.EntryID === e.entryId && !r.DelID)); }
@@ -1142,7 +1313,7 @@ const Demo = (() => {
       if (rep === 'weekly' && !days) fail('Choose the days.');
       if (m.remind && (!rep || !times.length)) fail('Add a time for the reminder.');
       const row = { PatientID: p.ID, Patient: p.Name, Medicine: m.medicine.trim(), Dose: m.dose, Start: m.start, Stop: m.stop, Note: m.note,
-        Repeat: rep, Days: rep ? days : '', Times: rep ? times.join(',') : '', Remind: String(m.remind || '').trim().toLowerCase() };
+        Repeat: rep, Days: rep ? days : '', Times: rep ? times.join(',') : '', Remind: m.remind ? 'yes' : '' };
       if (m.id) Object.assign(D.meds.find(x => x.ID === m.id), row); else D.meds.push(Object.assign({ ID: 'M' + Date.now() }, row));
       return all();
     },
@@ -1150,11 +1321,11 @@ const Demo = (() => {
     restoreItem(_, del) {
       admin();
       const gone = {}; D.patients.forEach(p => { if (p.DelID) gone[p.ID] = p.DelID; });
-      if (D.entries.concat(D.meds).some(r => r.DelID === del && gone[r.PatientID] && gone[r.PatientID] !== del)) fail('This person is in the Trash. Restore the person first.');
-      ['patients', 'entries', 'meds'].forEach(k => D[k].forEach(r => { if (r.DelID === del) { delete r.DelID; delete r.DeletedAt; delete r.DeletedBy; } }));
+      if (D.entries.concat(D.meds, D.cycles).some(r => r.DelID === del && gone[r.PatientID] && gone[r.PatientID] !== del)) fail('This person is in the Trash. Restore the person first.');
+      ['patients', 'entries', 'meds', 'cycles'].forEach(k => D[k].forEach(r => { if (r.DelID === del) { delete r.DelID; delete r.DeletedAt; delete r.DeletedBy; } }));
       return all();
     },
-    purgeItem(_, del) { admin(); ['patients', 'entries', 'meds'].forEach(k => D[k] = D[k].filter(r => r.DelID !== del)); return all(); },
+    purgeItem(_, del) { admin(); ['patients', 'entries', 'meds', 'cycles'].forEach(k => D[k] = D[k].filter(r => r.DelID !== del)); return all(); },
     saveUser(_, u) {
       admin(); if (!String(u.name || '').trim()) fail('Enter a name.');
       if (u.id) { const x = D.users.find(q => q.ID === u.id); if (x.Role === 'admin' && u.role !== 'admin' && D.users.filter(q => q.Role === 'admin').length < 2) fail('There must be at least one admin.'); x.Name = u.name.trim(); x.Role = u.role; }
