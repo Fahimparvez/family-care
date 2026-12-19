@@ -1116,6 +1116,7 @@ function userForm(u) {
       <div><label for="u-name">Name *</label><input id="u-name" value="${esc(u.name)}"></div>
       <div><label for="u-role">Role</label><select id="u-role">${['editor', 'admin'].map(r => `<option value="${r}" ${r === (u.role || 'editor') ? 'selected' : ''}>${roleName(r)}</option>`).join('')}</select></div>
       <div><label for="u-pin">${u.id ? 'New PIN (leave empty to keep the old one)' : 'PIN for this person (4–8 digits) *'}</label><input id="u-pin" type="password" inputmode="numeric" autocomplete="new-password"></div>
+      ${me ? '' : `<div><label for="u-mail">Gmail</label><input id="u-mail" type="email" inputmode="email" placeholder="name@gmail.com" value="${esc(u.email)}"></div>`}
     </div>
     <div class="row"><button class="out grow" id="u-cancel">Cancel</button><button class="grow" id="u-save" data-save>Save</button></div>`);
   $('u-cancel').onclick = () => modal('');
@@ -1123,8 +1124,13 @@ function userForm(u) {
     const pin = $('u-pin').value.trim();
     if (pin && !/^\d{4,8}$/.test(pin)) return toast('PIN must be 4 to 8 digits.', true);
     if (!u.id && !pin) return toast('Set a PIN for this person.', true);
-    try { await call('saveUser', [{ id: u.id, name: $('u-name').value, role: $('u-role').value, pin }], 'Saved'); }
+    const email = $('u-mail') ? $('u-mail').value.trim() : (u.email || '');
+    if (email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email)) return toast('Check the Gmail address.', true);
+    const link = location.protocol === 'https:' ? location.origin + location.pathname : '';
+    let d;
+    try { d = await call('saveUser', [{ id: u.id, name: $('u-name').value, role: $('u-role').value, pin, email, link }], email && pin && !me ? 'Saved. PIN sent to ' + email : 'Saved'); }
     catch (e) { return; }
+    if (d && d.mailError) toast('Saved, but the mail could not be sent. Tell the PIN yourself.', true);
     if (me && pin) { PIN = pin; if (store.get('ht_pin')) store.set('ht_pin', pin); } // from now on use the new PIN
     modal(''); render();
   };
@@ -1246,7 +1252,7 @@ const Demo = (() => {
       D.entries.filter(r => r.DelID).forEach(r => t[r.DelID] = t[r.DelID] || { id: r.DelID, type: 'Report', label: `${r.Report} · ${r.Date} · ${r.Patient}`, at: r.DeletedAt, by: r.DeletedBy });
       D.meds.filter(r => r.DelID).forEach(r => t[r.DelID] = t[r.DelID] || { id: r.DelID, type: 'Medicine', label: `${r.Medicine} · ${r.Patient}`, at: r.DeletedAt, by: r.DeletedBy });
       D.cycles.filter(r => r.DelID).forEach(r => t[r.DelID] = t[r.DelID] || { id: r.DelID, type: 'Period', label: `Period · ${r.Start} · ${r.Patient}`, at: r.DeletedAt, by: r.DeletedBy });
-      out.trash = Object.values(t); out.users = D.users.map(u => ({ id: u.ID, name: u.Name, role: u.Role })); out.backup = { last: D.backup || '' };
+      out.trash = Object.values(t); out.users = D.users.map(u => ({ id: u.ID, name: u.Name, role: u.Role, email: u.Email || '' })); out.backup = { last: D.backup || '' };
     }
     return out;
   };
@@ -1328,8 +1334,8 @@ const Demo = (() => {
     purgeItem(_, del) { admin(); ['patients', 'entries', 'meds', 'cycles'].forEach(k => D[k] = D[k].filter(r => r.DelID !== del)); return all(); },
     saveUser(_, u) {
       admin(); if (!String(u.name || '').trim()) fail('Enter a name.');
-      if (u.id) { const x = D.users.find(q => q.ID === u.id); if (x.Role === 'admin' && u.role !== 'admin' && D.users.filter(q => q.Role === 'admin').length < 2) fail('There must be at least one admin.'); x.Name = u.name.trim(); x.Role = u.role; }
-      else D.users.push({ ID: 'U' + Date.now(), Name: u.name.trim(), Role: u.role });
+      if (u.id) { const x = D.users.find(q => q.ID === u.id); if (x.Role === 'admin' && u.role !== 'admin' && D.users.filter(q => q.Role === 'admin').length < 2) fail('There must be at least one admin.'); x.Name = u.name.trim(); x.Role = u.role; x.Email = u.email || ''; }
+      else D.users.push({ ID: 'U' + Date.now(), Name: u.name.trim(), Role: u.role, Email: u.email || '' });
       return all();
     },
     removeUser(_, id) { const me = admin(); if (id === me.ID) fail('You can’t remove yourself.'); D.patients.forEach(p => { if (p.Owner === id) p.Owner = me.ID; }); D.users = D.users.filter(u => u.ID !== id); return all(); },
