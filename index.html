@@ -37,11 +37,12 @@ header{background:var(--grad);color:#fff;padding:18px 16px 0}
 .top{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px}
 .top h1{font-size:clamp(18px,2.6vw + 9px,28px);flex:1;min-width:0;white-space:nowrap;display:flex;align-items:center;gap:clamp(6px,1.2vw,10px);color:#fff}
 .top h1 img{width:clamp(32px,4vw + 18px,48px);height:clamp(32px,4vw + 18px,48px);border-radius:22%;flex:none}
-#who{display:flex;align-items:center;gap:10px;color:#fff}
+.nfirst{display:none}
+#who{position:relative;display:flex;align-items:center;gap:10px;color:#fff}
 #who-t{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;width:130px}
 #who-r{font-size:14px;font-weight:700}
 #who-n{font-size:14px;opacity:.9;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#who button{min-height:34px;width:84px;padding:0;font-size:14px;background:transparent;box-shadow:inset 0 0 0 1px #fff;color:#fff}
+#who > button{min-height:34px;width:84px;padding:0;font-size:14px;background:transparent;box-shadow:inset 0 0 0 1px #fff;color:#fff}
 nav{max-width:1100px;margin:16px auto 0;display:flex;gap:4px;--tw:120px}
 nav button{flex:0 0 var(--tw);width:var(--tw);min-height:44px;padding:0 6px;background:transparent;box-shadow:none;color:#fff;border-radius:12px 12px 0 0}
 nav button.on{background:linear-gradient(100deg,#cbdcf4 0%,#cfe3f3 55%,#cbe8e4 100%) fixed;color:var(--navy);box-shadow:none}
@@ -53,7 +54,7 @@ body.demo #toast,body.demo #busy{bottom:120px}
 #demo .ds{display:none}
 @media(max-width:600px){#demo{padding-right:64px}#demo .row{flex-wrap:nowrap;gap:6px}#demo .dl{display:none}#demo .ds{display:inline}#demo button{min-width:0;width:74px;min-height:36px;font-size:14px;padding:0}}
 @media(max-width:600px){nav{gap:2px;margin-top:14px;--tw:calc((100% - 6px) / 4)}nav button{font-size:15px;padding:0 2px}}
-@media(max-width:480px){header{padding:14px 14px 0}.top{gap:8px}#who{gap:8px}#who-t{width:74px}#who-n{max-width:74px}#who button{width:72px}}
+@media(max-width:480px){header{padding:14px 14px 0}.top{gap:8px}#who{gap:8px}#who-t{width:74px}#who-n{max-width:74px}#who > button{width:72px}#who-n .nfull{display:none}#who-n .nfirst{display:inline}}
 @media(max-width:360px){header{padding:14px 10px 0}}
 @media(max-width:380px){#who-t{width:64px}#who-n{max-width:64px}}
 </style>
@@ -147,6 +148,13 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
 .empty{text-align:center;padding:40px 16px;color:var(--mute)}
 .photo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:12px;border:1px dashed #a9c0de;border-radius:var(--r)}
 .photo img{width:72px;height:72px;object-fit:cover;border-radius:8px}
+.ftiles{display:flex;flex-wrap:wrap;gap:10px;width:100%}
+.ftile{position:relative;width:96px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--navy2);font-size:13px;text-align:center}
+.ftile img{width:72px;height:72px;object-fit:cover;border-radius:8px}.ftile span,.ftile a{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.ftile a{color:var(--navy2);font-weight:600}
+.ftile .fx{position:absolute;top:-8px;right:-8px;width:26px;min-height:26px;height:26px;padding:0;border-radius:50%;font-size:13px;line-height:1}
+#modal .ftile .fx,main .ftile .fx{width:26px}
+.ftag{cursor:pointer;border:0;min-height:0;width:auto}main .ftag{width:auto}
 .file{position:relative;overflow:hidden}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
 .narrow{max-width:420px;margin:40px auto}
@@ -173,6 +181,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
 <style>
 #modal{position:fixed;inset:0;background:rgba(8,40,95,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 #modal .box{background:var(--gc);border-radius:var(--r);padding:20px;width:min(480px,100%);max-height:90vh;overflow:auto}
+@media(max-width:380px){#modal{padding:12px}#modal .box{padding:20px 16px}}   /* two buttons side by side, even on small phones */
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--grad);color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:10;max-width:90vw}
 #toast.err{background:var(--hot)}
 #busy{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:none;align-items:center;gap:10px;background:#fff;color:var(--navy);font-weight:600;padding:10px 16px;border-radius:999px;box-shadow:0 4px 16px rgba(8,40,95,.22);z-index:11}
@@ -188,7 +197,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
 {
 /* ================= state ================= */
 const S = { me: { role: 'public' }, patients: [], templates: [], entries: [], meds: [], cycles: [], requests: [], signup: true, owners: {}, trash: [], users: [], backup: {} };
-const V = { screen: 'patients', pid: null, tab: 'hist', edit: null, search: '', report: '', sel: {}, perRow: 2, range: 'all', hist: '', photo: null, keepPhoto: true, date: '', draft: null };
+const V = { screen: 'patients', pid: null, tab: 'hist', edit: null, search: '', report: '', sel: {}, perRow: 2, range: 'all', hist: '', files: [], keep: null, date: '', draft: null };
 let PIN = '', charts = [];
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -313,7 +322,7 @@ const dots = (attr, id) => `<div class="mw"><button class="dots" ${attr}="${esc(
 function bindMenus(attr, itemsFor) {
   document.querySelectorAll(`[${attr}]`).forEach(b => b.onclick = ev => { ev.stopPropagation(); menu(b, itemsFor(b.getAttribute(attr))); });
 }
-const fileName = s => String(s).replace(/[^A-Za-z0-9 _.-]+/g, ' ').replace(/\s+/g, ' ').trim() || 'file';
+const fileName = s => String(s).replace(/[^\p{L}\p{M}\p{N} _.-]+/gu, ' ').replace(/\s+/g, ' ').trim() || 'file';
 function showImage(url, title, name) {
   modal(`<h3>${esc(title)}</h3>
     <img src="${url}" alt="${esc(title)}" style="width:100%;border:1px solid var(--line);border-radius:10px;margin:12px 0">
@@ -369,7 +378,7 @@ function requestForm() {
         <div><label for="q-pin">PIN *</label><input id="q-pin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="4–8 digits"></div>
         <div><label for="q-pin2">PIN again *</label><input id="q-pin2" type="password" inputmode="numeric" autocomplete="new-password"></div>
       </div>
-      <div><label for="q-msg">Message</label><textarea id="q-msg" rows="2" placeholder="I am Fahim’s brother"></textarea></div>
+      <div><label for="q-msg">Message</label><textarea id="q-msg" rows="2"></textarea></div>
     </div>
     <div class="row"><button class="out grow" id="q-cancel">Cancel</button><button class="grow" id="q-send" data-save>Send</button></div>`);
   $('q-name').focus();
@@ -484,7 +493,8 @@ function chrome() {
   $('nav').innerHTML = items.map(i => `<button data-go="${i[0]}" class="${V.screen === i[0] || (i[0] === 'patients' && V.screen === 'patient') ? 'on' : ''}">${i[1]}${badge(i[0])}</button>`).join('');
   $('nav').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go, null));
   $('who-r').textContent = loggedIn() ? roleName(S.me.role) : '';
-  $('who-n').textContent = loggedIn() ? S.me.name : '';
+  const nm = loggedIn() ? String(S.me.name) : '';
+  $('who-n').innerHTML = `<span class="nfull">${esc(nm)}</span><span class="nfirst">${esc(nm.split(/\s+/)[0])}</span>`;   // phones show the first name
   $('auth').textContent = loggedIn() ? 'Log out' : 'Log in';
   $('who-t').classList.toggle('me', loggedIn());
   $('who-t').title = loggedIn() ? 'Change my PIN' : '';
@@ -500,7 +510,7 @@ function go(screen, pid) {
   V.screen = screen; if (pid !== undefined) V.pid = pid;
   if (screen === 'patient' && pid !== undefined) {
     V.tab = canWriteP(S.patients.find(p => p.ID === pid)) ? 'add' : 'hist';
-    Object.assign(V, { edit: null, report: '', sel: {}, hist: '', photo: null, date: '', draft: null, keepPhoto: true });
+    Object.assign(V, { edit: null, report: '', sel: {}, hist: '', files: [], keep: null, date: '', draft: null });
   }
   render(); window.scrollTo(0, 0);
 }
@@ -626,7 +636,7 @@ function patientForm(p) {
         <div><label for="f-docp">Doctor phone</label><input id="f-docp" inputmode="tel" value="${esc(p.DoctorPhone)}"></div>
       </div>
       <div class="grid2" style="grid-template-columns:1fr 1fr">
-        <div><label for="f-con">Emergency contact</label><input id="f-con" placeholder="Fahim (son)" value="${esc(p.Contact)}"></div>
+        <div><label for="f-con">Emergency contact</label><input id="f-con" placeholder="Name" value="${esc(p.Contact)}"></div>
         <div><label for="f-conp">Contact phone</label><input id="f-conp" inputmode="tel" value="${esc(p.ContactPhone)}"></div>
       </div>
       ${own ? `<div><label>Who can see this person?</label>
@@ -680,7 +690,7 @@ function rPatient() {
     <div class="tabs ${tabs.length > 4 ? 't5' : ''}">${tabs.map(t => `<button data-tab="${t[0]}" class="${V.tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div>
     <div id="tab"></div>`;
   $('back').onclick = () => go('patients', null);
-  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (b.dataset.tab === V.tab) return; leave(() => { V.tab = b.dataset.tab; if (V.tab !== 'add') { V.edit = null; V.photo = null; V.date = ''; } render(); }); });
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (b.dataset.tab === V.tab) return; leave(() => { V.tab = b.dataset.tab; if (V.tab !== 'add') { V.edit = null; V.files = []; V.keep = null; V.date = ''; } render(); }); });
   if ($('e-copy')) $('e-copy').onclick = () => copyText(emergencyText(p));
   if (w) bindMenus('data-pp', () => personItems(p));
   ({ add: tAdd, hist: tHist, graph: tGraph, meds: tMeds, cyc: tCycle })[V.tab]();
@@ -731,7 +741,9 @@ function tAdd() {
   const hasH = Number((patient() || {}).Height) > 0;
   const params = T[V.report] || (e ? e.vals.map(x => ({ Parameter: x.p, Unit: x.u, Low: '', High: '' })) : []);
   const old = {}; if (e) e.vals.forEach(x => old[x.p] = x.v);
-  const hasOld = e && e.photo && V.keepPhoto;
+  const oldFiles = e ? fileList(e.photo) : [];
+  if (e && V.keep === null) V.keep = oldFiles.map(x => x.id);
+  const kept = oldFiles.filter(x => (V.keep || []).includes(x.id));
   if (!names.length && !e) { $('tab').innerHTML = `<div class="card empty">No tests yet. Add a test group in Tests.</div>`; return; }
   $('tab').innerHTML = `
     <div class="card">
@@ -748,12 +760,13 @@ function tAdd() {
           <div class="mute" style="font-size:14px">${esc(hint)}</div></div>`;
       }).join('')}</div>
       <div style="margin-top:12px"><label for="a-note">Note</label><textarea id="a-note" rows="3">${esc(e ? e.note : '')}</textarea></div>
-      <div class="photo">
-        ${V.photo ? `<img src="${V.photo}" alt="New report photo">` : ''}
-        <div class="grow"><b>Report photo</b>
-          ${V.photo || hasOld ? `<br><span class="mute">${V.photo ? 'New photo ready.' : 'This report has a photo.'}</span>` : ''}</div>
-        ${V.photo || hasOld ? '<button class="out" id="a-nophoto">Remove</button>' : ''}
-        <span class="btn out file">${V.photo || hasOld ? 'Change' : 'Add photo'}<input id="a-photo" type="file" accept="image/*" aria-label="Report photo"></span>
+      <div class="photo files">
+        <div class="sec-h" style="width:100%;margin:0"><b>Files</b><span class="grow"></span>
+          <span class="btn out file">Add file<input id="a-file" type="file" accept="image/*,application/pdf" multiple aria-label="Add photos or PDFs"></span></div>
+        ${kept.length + V.files.length ? `<div class="ftiles">
+          ${kept.map((x, i) => `<div class="ftile">${x.t === 'pdf' ? PDFICON : PICICON}<span>${x.t === 'pdf' ? 'PDF' : 'Photo'} ${i + 1}</span><button class="fx" data-fk="${esc(x.id)}" aria-label="Remove">✕</button></div>`).join('')}
+          ${V.files.map((x, i) => `<div class="ftile">${x.type === 'pdf' ? PDFICON : `<img src="${x.data}" alt="">`}<span>${esc(x.type === 'pdf' ? x.name : 'New photo')}</span><button class="fx" data-fn="${i}" aria-label="Remove">✕</button></div>`).join('')}
+        </div>` : ''}
       </div>
       <div class="row" style="margin-top:14px;justify-content:flex-end">
         ${e ? '<button class="out" id="a-cancel">Cancel</button>' : ''}
@@ -766,21 +779,56 @@ function tAdd() {
   document.querySelectorAll('#tab input, #tab textarea').forEach(el => el.addEventListener('input', () => { V.dirty = true; }));
   const check = inp => inp.classList.toggle('bad', !!flag(V.report, inp.dataset.p, inp.value));
   document.querySelectorAll('[data-p]').forEach(inp => { check(inp); inp.oninput = () => check(inp); });
-  $('a-photo').onchange = async ev => {
-    const f = ev.target.files[0]; if (!f) return;
-    try { keepForm(); V.photo = await shrink(f); V.dirty = true; tAdd(); } catch (err) { toast('This picture could not be read. Try another.', true); }
+  $('a-file').onchange = async ev => {
+    const list = [...ev.target.files]; if (!list.length) return;
+    keepForm();
+    for (const f of list) {
+      if (kept.length + V.files.length >= 10) { toast('A report can have up to 10 files.', true); break; }
+      if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
+        if (f.size > 10 * 1024 * 1024) { toast(`“${f.name}” is bigger than 10 MB.`, true); continue; }
+        try { V.files.push({ type: 'pdf', name: f.name, data: (await readAsDataUrl(f)).replace(/^data:[^;]*;/, 'data:application/pdf;') }); } catch (err) { toast(`“${f.name}” could not be read.`, true); }
+      } else if (/^image\//.test(f.type)) {
+        try { V.files.push({ type: 'image', name: f.name, data: await shrink(f) }); } catch (err) { toast('This picture could not be read. Try another.', true); }
+      } else toast('Only photos and PDFs can be added.', true);
+    }
+    V.dirty = true; tAdd();
   };
-  if ($('a-nophoto')) $('a-nophoto').onclick = () => { keepForm(); V.photo = null; if (e) V.keepPhoto = false; tAdd(); };
-  if (e) $('a-cancel').onclick = () => { Object.assign(V, { edit: null, photo: null, date: '', tab: 'hist', dirty: false }); render(); };
+  document.querySelectorAll('[data-fk]').forEach(b => b.onclick = () => { keepForm(); V.keep = V.keep.filter(id => id !== b.dataset.fk); V.dirty = true; tAdd(); });
+  document.querySelectorAll('[data-fn]').forEach(b => b.onclick = () => { keepForm(); V.files.splice(Number(b.dataset.fn), 1); tAdd(); });
+  if (e) $('a-cancel').onclick = () => { Object.assign(V, { edit: null, files: [], keep: null, date: '', tab: 'hist', dirty: false }); render(); };
   $('a-save').onclick = async () => {
     const values = [...document.querySelectorAll('[data-p]')].map(i => ({ parameter: i.dataset.p, unit: i.dataset.u, value: i.value.trim() }));
     const bad = values.find(v => v.value !== '' && !isNum(v.value));
     if (bad) return toast(`“${bad.parameter}” must be a number.`, true);
-    if (!$('a-date').value) return toast('Pick a date.', true);
-    await call('saveEntry', [{ entryId: e && e.id, patientId: V.pid, date: $('a-date').value, report: V.report, values, note: $('a-note').value, photoData: V.photo || '', keepPhoto: !!(e && V.keepPhoto) }], e ? 'Changes saved' : 'Report saved');
+    const date = $('a-date').value;
+    if (!date) return toast('Pick a date.', true);
+    // the same test group on the same day already there? ask once
+    if (S.entries.some(r => r.PatientID === V.pid && r.Report === V.report && r.Date === date && (!e || r.EntryID !== e.id))) {
+      keepForm();
+      const go = await askYesNo(`A ${V.report} report for ${fd(date)} is already there. Save anyway?`);
+      if (!go) { tAdd(); return; }
+      tAdd();
+    }
+    await call('saveEntry', [{ entryId: e && e.id, patientId: V.pid, date, report: V.report, values: [...document.querySelectorAll('[data-p]')].map(i => ({ parameter: i.dataset.p, unit: i.dataset.u, value: i.value.trim() })),
+      note: $('a-note').value, files: V.files.map(x => ({ data: x.data, name: x.name })), keep: e ? V.keep : [] }], e ? 'Changes saved' : 'Report saved');
     store.set('fc_group_' + V.pid, V.report);
-    Object.assign(V, { edit: null, photo: null, date: '', keepPhoto: true, tab: 'hist', dirty: false }); render();
+    Object.assign(V, { edit: null, files: [], keep: null, date: '', tab: 'hist', dirty: false }); render();
   };
+}
+// a report's files: "driveId:jpg,driveId:pdf" (an older single id means a photo)
+const fileList = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean).map(x => { const [id, t] = x.split(':'); return { id, t: t || 'jpg' }; });
+const PDFICON = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><text x="12" y="18" text-anchor="middle" font-size="5.5" font-weight="700" stroke="none" fill="currentColor">PDF</text></svg>';
+const PICICON = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>';
+function readAsDataUrl(file) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
+}
+/** Asks a short Yes / No question. */
+function askYesNo(msg) {
+  return new Promise(res => {
+    modal(`<p style="margin:0 0 16px;font-weight:600">${esc(msg)}</p><div class="row"><button class="out grow" id="yn-no">No</button><button class="grow" id="yn-yes">Yes</button></div>`);
+    $('yn-no').onclick = () => { modal(''); res(false); };
+    $('yn-yes').onclick = () => { modal(''); res(true); };
+  });
 }
 function shrink(file) {
   return new Promise((res, rej) => {
@@ -801,28 +849,42 @@ function tHist() {
   const all = entriesOf(V.pid);
   const reps = [...new Set(all.map(e => e.report))];
   const list = all.filter(e => !V.hist || e.report === V.hist);
-  const items = e => [].concat(e.photo ? [['View report photo', () => viewPhoto(e)]] : [],
-    w ? [['Edit report', () => { Object.assign(V, { edit: e, keepPhoto: true, photo: null, date: '', tab: 'add' }); render(); window.scrollTo(0, 0); }],
+  const items = e => [].concat(fileList(e.photo).length ? [['View files', () => viewFiles(e)]] : [],
+    w ? [['Edit report', () => { Object.assign(V, { edit: e, files: [], keep: null, date: '', tab: 'add' }); render(); window.scrollTo(0, 0); }],
       ['Delete report', () => confirmBox(`Move the ${e.report} report of ${fd(e.date)} to the Trash?`, () => call('deleteEntry', [e.id], 'Moved to Trash').then(render), 'Move to Trash'), true]] : []);
   if (!all.length) { $('tab').innerHTML = `<div class="card empty">No reports yet for this person.</div>`; return; }
   $('tab').innerHTML = `
     <div class="row" style="margin-bottom:12px"><label for="h-f" style="margin:0">Show</label>
       <select id="h-f" style="flex:1 1 180px"><option value="">All reports</option>${reps.map(r => `<option ${r === V.hist ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
     ${list.map(e => `<div class="card">
-      <div class="row"><div class="grow"><b>${esc(e.report)}</b> <span class="mute">· ${esc(fd(e.date))}</span>${e.photo ? ' <span class="tag">Photo</span>' : ''}</div>
+      <div class="row"><div class="grow"><b>${esc(e.report)}</b> <span class="mute">· ${esc(fd(e.date))}</span>${fileList(e.photo).length ? ` <button class="tag ftag" data-fv="${esc(e.id)}">📎 ${fileList(e.photo).length}</button>` : ''}</div>
         ${items(e).length ? dots('data-hm', e.id) : ''}</div>
       ${e.vals.length ? `<table style="margin-top:8px"><tbody>${e.vals.map(x => { const f = flag(e.report, x.p, x.v); return `<tr><td>${esc(x.p)}</td><td class="${f ? 'hot' : ''}">${esc(x.v)} ${f}</td><td class="mute">${esc(x.u)}</td></tr>`; }).join('')}</tbody></table>` : ''}
       ${e.note ? `<p style="margin:8px 0 0;white-space:pre-wrap">${esc(e.note)}</p>` : ''}
       ${e.by ? `<div class="mute" style="font-size:14px;margin-top:6px">Saved by ${esc(e.by)}</div>` : ''}
     </div>`).join('')}`;
   $('h-f').onchange = ev => { V.hist = ev.target.value; tHist(); };
+  document.querySelectorAll('[data-fv]').forEach(b => b.onclick = () => viewFiles(all.find(x => x.id === b.dataset.fv)));
   bindMenus('data-hm', id => items(all.find(x => x.id === id)));
 }
-async function viewPhoto(e) {
-  const p = patient();
-  modal('<div class="empty">Loading photo…</div>');
-  try { const url = await call('getPhoto', [e.photo]); showImage(url, `${e.report} · ${fd(e.date)}`, `${p.Name} ${e.report} ${e.date}.jpg`); }
-  catch (err) { modal(''); }
+async function viewFiles(e) {
+  const p = patient(), files = fileList(e.photo), title = `${e.report} · ${fd(e.date)}`;
+  modal(`<h3>${esc(title)}</h3><div class="ftiles" id="fv" style="margin:12px 0">${files.map((x, i) => `<div class="ftile" id="fv${i}">${x.t === 'pdf' ? PDFICON : PICICON}<span>Loading…</span></div>`).join('')}</div>
+    <div class="row"><button class="out" id="fv-close">Close</button></div>`);
+  $('fv-close').onclick = () => modal('');
+  for (let i = 0; i < files.length; i++) {
+    let f; try { f = await api('getFile', files[i].id); } catch (err) { if ($('fv' + i)) $('fv' + i).querySelector('span').textContent = 'Not found'; continue; }
+    const box = $('fv' + i); if (!box) return;   // closed
+    if (files[i].t === 'pdf') {
+      const bin = atob(f.data.split(',')[1]), arr = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+      const url = URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }));
+      box.innerHTML = `${PDFICON}<a href="${url}" target="_blank" rel="noopener" download="${esc(fileName(f.name || p.Name + ' ' + e.report + '.pdf'))}">Open PDF</a>`;
+    } else {
+      box.innerHTML = `<img src="${f.data}" alt="Photo ${i + 1}"><span>Photo ${i + 1}</span>`;
+      box.style.cursor = 'pointer';
+      box.onclick = () => showImage(f.data, title, `${p.Name} ${e.report} ${e.date} ${i + 1}.jpg`);
+    }
+  }
 }
 
 function tGraph() {
@@ -967,8 +1029,8 @@ function remForm(p) {
     <div style="margin:14px 0">
       <div class="rrow"><label>Gmail</label><label>Name in mail</label></div>
       ${r.map((x, i) => `<div class="rrow"><input id="r-to${i}" type="email" inputmode="email" aria-label="Gmail ${i + 1}" placeholder="name@gmail.com" value="${esc(x.to)}">
-        <input id="r-call${i}" aria-label="Name in mail ${i + 1}" placeholder="আব্বু" value="${esc(x.call)}"></div>`).join('')}
-      <div class="mute" style="font-size:14px">Leave the name empty for ${esc(p.Name)}’s own Gmail.</div>
+        <input id="r-call${i}" aria-label="Name in mail ${i + 1}" placeholder="Nickname" value="${esc(x.call)}"></div>`).join('')}
+      <div class="mute" style="font-size:14px">Leave the name empty if it’s the person’s own Gmail.</div>
     </div>
     <div class="row"><button class="out grow" id="r-cancel">Cancel</button><button class="grow" id="r-save" data-save>Save</button></div>`);
   $('r-to0').focus();
@@ -1270,7 +1332,11 @@ function rExport() {
         XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head].concat(body)), nm);
       });
       const blob = new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Health export ${today()}.xlsx`;
+      const dm = d => d.slice(8, 10) + '-' + d.slice(5, 7) + '-' + d.slice(0, 4);
+      const who = ids.length === 1 ? (S.patients.find(p => p.ID === ids[0]) || {}).Name || 'Family Care' : 'Family Care';
+      const f1 = $('x-from').value, t1 = $('x-to').value;
+      const span = f1 && t1 ? `reports ${dm(f1)} to ${dm(t1)}` : f1 ? `reports from ${dm(f1)}` : t1 ? `reports to ${dm(t1)}` : `all reports ${dm(today())}`;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(`${who} ${span}`) + '.xlsx';
       document.body.appendChild(a); a.click(); a.remove();
       $('x-out').innerHTML = `<p class="mute">Excel file made: ${Object.keys(byRep).length} sheet${Object.keys(byRep).length === 1 ? '' : 's'}, ${new Set(rows.map(r => r.EntryID)).size} reports.${live ? '' : ' (The demo preview can’t save files; the real app downloads it.)'}</p>`;
     } catch (e) { toast(e.message || 'The Excel file could not be made.', true); }
@@ -1286,13 +1352,14 @@ function rSettings() {
     ${S.requests.length ? `<div class="card"><div class="sec-h"><h3>Requests</h3></div>
       ${S.requests.map(r => `<div class="li">${avatar(r.name, 1)}<div class="grow"><b>${esc(r.name)}</b><div class="mute" style="font-size:14px">${esc(r.email)} · ${esc(fd(String(r.at || '').slice(0, 10)))}</div>
         ${r.message ? `<div style="font-size:14px">${esc(r.message)}</div>` : ''}</div>
-        <div class="row"><button class="out" data-rj="${esc(r.id)}">Reject</button><button data-ap="${esc(r.id)}">Approve</button></div></div>`).join('')}</div>` : ''}
+        <div class="row" style="margin-left:auto;justify-content:flex-end"><button class="out" data-rj="${esc(r.id)}">Reject</button><button data-ap="${esc(r.id)}">Approve</button></div></div>`).join('')}</div>` : ''}
     <div class="card">
       <div class="sec-h"><h3>Admin panel</h3><button id="u-add">Add editor</button></div>
-      ${S.users.map(u => `<div class="li">${avatar(u.name, 1)}
-        <div class="grow"><b>${esc(u.name)}</b>${u.id === S.me.id ? ' <span class="mute">(you)</span>' : ''}<div class="mute" style="font-size:14px">${esc(u.email || 'No Gmail yet')}</div>
-          <div class="mute" style="font-size:14px">${owned(u.id)} ${owned(u.id) === 1 ? 'person' : 'people'} · ${u.last ? 'Last login ' + esc(fd(String(u.last).slice(0, 10))) : 'Never logged in'}</div></div>
-        <span class="tag">${esc(roleName(u.role))}</span>${dots('data-um', u.id)}</div>`).join('')}
+      ${S.users.map(u => `<div class="li" style="align-items:flex-start">${avatar(u.name, 1)}
+        <div class="grow" style="min-width:0"><div class="row" style="flex-wrap:nowrap;gap:8px"><div class="grow" style="min-width:0"><b>${esc(u.name)}</b>${u.id === S.me.id ? ' <span class="mute">(you)</span>' : ''}</div>
+          <span class="tag">${esc(roleName(u.role))}</span>${dots('data-um', u.id)}</div>
+          <div class="mute" style="font-size:14px;overflow-wrap:anywhere">${esc(u.email || 'No Gmail yet')}</div>
+          <div class="mute" style="font-size:14px">People: ${owned(u.id)} · ${u.last ? 'Last login ' + esc(fd(String(u.last).slice(0, 10))) : 'Never logged in'}</div></div></div>`).join('')}
       <label class="tick" style="margin-top:12px"><input type="checkbox" id="s-signup" ${S.signup ? 'checked' : ''}>Show “Create account” on the login box</label>
     </div>
     <div class="card eqb">
@@ -1417,7 +1484,12 @@ async function readImport(file) {
       </div>`;
     $('i-cancel').onclick = () => { out.innerHTML = ''; $('i-file').value = ''; };
     $('i-go').onclick = async () => {
-      const r = await call('importData', [{ entries }]);
+      const ex = new Set(S.entries.map(r => String(r.Patient).trim().toLowerCase() + '|' + r.Report + '|' + r.Date));
+      const dup = entries.filter(x => ex.has(x.patient.trim().toLowerCase() + '|' + x.report + '|' + x.date));
+      let list = entries;
+      if (dup.length && !(await askYesNo(`${dup.length} report${dup.length === 1 ? ' is' : 's are'} already there. Add ${dup.length === 1 ? 'it' : 'them'} again?`))) list = entries.filter(x => !dup.includes(x));
+      if (!list.length) return toast('Nothing new to import.');
+      const r = await call('importData', [{ entries: list }]);
       toast(`Imported ${r.summary.reports} reports${r.summary.patients ? `, ${r.summary.patients} new ${r.summary.patients === 1 ? 'person' : 'people'}` : ''}`);
       render();
     };
@@ -1566,16 +1638,19 @@ const Demo = (() => {
       let vals = e.values.filter(v => isNum(v.value) && v.parameter !== 'BMI'); const note = String(e.note || '').trim();
       const bt = D.templates.find(t => t.Report === e.report && t.Parameter === 'BMI'), wv = vals.find(v => v.parameter === 'Weight');
       if (bt && wv && Number(p.Height) > 0) vals = vals.concat([{ parameter: 'BMI', value: Math.round(Number(wv.value) / Math.pow(p.Height / 100, 2) * 10) / 10, unit: bt.Unit }]);
-      if (!vals.length && !note && !e.photoData) fail('Enter at least one value, a note or a photo.');
-      let photo = '';
-      if (e.entryId) { const old = D.entries.find(r => r.EntryID === e.entryId && !r.DelID); photo = !e.photoData && e.keepPhoto && old ? old.Photo : ''; D.entries = D.entries.filter(r => !(r.EntryID === e.entryId && !r.DelID)); }
-      if (e.photoData) { photo = 'F' + Date.now(); D.photos[photo] = e.photoData; }
+      const nf = e.files || [];
+      if (!vals.length && !note && !nf.length && !(e.entryId && (e.keep || []).length)) fail('Enter at least one value, a note or a file.');
+      let kept = [];
+      if (e.entryId) { const old = D.entries.find(r => r.EntryID === e.entryId && !r.DelID); kept = old ? fileList(old.Photo).filter(x => !e.keep || e.keep.includes(x.id)) : []; D.entries = D.entries.filter(r => !(r.EntryID === e.entryId && !r.DelID)); }
+      if (kept.length + nf.length > 10) fail('A report can have up to 10 files.');
+      const added = nf.map((x, k) => { const id = 'F' + Date.now() + k, t = /^data:application\/pdf/.test(x.data) ? 'pdf' : 'jpg'; D.photos[id] = { data: x.data, name: x.name || 'file', type: t }; return id + ':' + t; });
+      const photo = kept.map(x => x.id + ':' + x.t).concat(added).join(',');
       const id = e.entryId || 'E' + Date.now();
       (vals.length ? vals : [{ parameter: 'Note only', value: '', unit: '' }]).forEach(v => D.entries.push({ EntryID: id, PatientID: p.ID, Patient: p.Name, Date: e.date, Report: e.report, Parameter: v.parameter, Value: v.value === '' ? '' : Number(v.value), Unit: v.unit, Note: note, Photo: photo, SavedBy: me.Name }));
       return all();
     },
     deleteEntry(_, id) { const me = need(), r = liveRows('entries').find(x => x.EntryID === id); wp(me, r.PatientID); mark('entries', x => x.EntryID === id, 'D' + Date.now(), me.Name); return all(); },
-    getPhoto(_, id) { if (!D.photos[id]) fail('Photo not found.'); return D.photos[id]; },
+    getFile(_, id) { if (!D.photos[id]) fail('File not found.'); return D.photos[id]; },
     saveMed(_, m) {
       const me = need(), p = wp(me, m.patientId); if (!String(m.medicine || '').trim()) fail('Enter the medicine name.');
       const rep = ['daily', 'weekly', 'monthly', 'cycle'].includes(m.repeat) ? m.repeat : '';
@@ -1639,7 +1714,12 @@ if (!live) {
 } else {
   PIN = store.get('ht_pin');
   const open = () => api('getAll').then(d => { if (d.needSetup) return setupScreen(); take(d); render(); });
-  open().catch(() => { PIN = ''; store.set('ht_pin', ''); open().catch(e => { $('app').innerHTML = `<div class="empty">${esc(clean(String(e && e.message || e)))}</div>`; }); });
+  const fail = e => { $('app').innerHTML = `<div class="empty">${esc(clean(String(e && e.message || e)))}</div>`; };
+  open().catch(e => {
+    const m = String(e && e.message || e);
+    if (/^(PIN:|LOCKED:)/.test(m)) { PIN = ''; store.set('ht_pin', ''); return open().catch(fail); }   // only a wrong or old PIN forgets the login
+    setTimeout(() => open().catch(fail), 2500);   // connection trouble: keep the login and try once more
+  });
 }
 }
 </script>
