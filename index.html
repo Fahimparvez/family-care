@@ -163,6 +163,12 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
 #modal .tlink,main .tlink{width:auto}.tlink:hover{text-decoration:underline}
 .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:3px;border-radius:999px;background:var(--hot);color:#fff;font-size:12px;line-height:20px;text-align:center}
 #who-t.me{cursor:pointer}
+#who-t.me #who-n{text-decoration:underline;text-decoration-color:rgba(255,255,255,.55);text-underline-offset:3px}
+.pitem.mopen{position:relative;z-index:6}
+.lbl{font-weight:500;font-size:.82em;color:var(--mute,#5b6b85);margin-left:4px;white-space:nowrap}
+.pfrow{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:44px}
+.pfrow span{min-width:0;overflow-wrap:anywhere}
+.pfrow button{flex:none}
 #nav button{position:relative}#nav .badge{position:absolute;top:3px;right:3px;margin:0;min-width:16px;padding:0 4px;font-size:11px;line-height:16px}
 .emg{border-left:4px solid var(--hot)}.emg .el{padding:3px 0}.emg a{color:var(--navy2);font-weight:600;text-decoration:none}
 .tick{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink);cursor:pointer}.tick input{width:20px;height:20px;min-height:0;accent-color:var(--navy2);flex:none}
@@ -214,6 +220,8 @@ const loggedIn = () => S.me.role === 'editor' || S.me.role === 'admin';
 const isAdmin = () => S.me.role === 'admin';
 const canWriteP = p => !!p && (isAdmin() || (loggedIn() && (p.Owner === S.me.id || !!p.SharedMe)));
 const isOwnerP = p => !!p && (isAdmin() || (loggedIn() && p.Owner === S.me.id));
+// an editor's own card: "(own)" for them, "(editor)" for the admin, nothing for others
+const nameLbl = p => esc(p.Name) + (p.Self && loggedIn() && p.Self === S.me.id ? '<span class="lbl">(own)</span>' : p.Self && isAdmin() ? '<span class="lbl">(editor)</span>' : '');
 const isGmail = x => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(x || ''));
 const isUsername = x => /^[a-z0-9._-]{3,30}$/i.test(String(x || ''));
 const myLogin = () => String(PIN).split('\n')[0];
@@ -246,6 +254,7 @@ function take(d) {
   ['patients', 'templates', 'entries', 'meds', 'cycles'].forEach(k => S[k] = d[k] || []);
   S.me = d.me; S.owners = d.owners || {}; S.trash = d.trash || []; S.users = d.users || []; S.backup = d.backup || {}; S.requests = d.requests || []; S.signup = d.signup !== false;
 }
+let typedPin = false;
 async function call(fn, args, okMsg) {
   busy(true);
   try {
@@ -255,7 +264,8 @@ async function call(fn, args, okMsg) {
     return d;
   } catch (e) {
     const m = String(e && e.message || e);
-    if (/PIN:/.test(m) && PIN) { await logout('Your PIN no longer works. Log in again.'); }
+    if (/PIN:/.test(m) && PIN && typedPin) toast('Wrong current PIN.', true);   // a PIN typed in a form: just say so
+    else if (/PIN:/.test(m) && PIN) { await logout('Your PIN no longer works. Log in again.'); }
     else toast(clean(m), true);
     throw e;
   } finally { busy(false); }
@@ -316,8 +326,9 @@ function menu(btn, items) {
   });
   btn.parentElement.appendChild(m);
   btn.setAttribute('aria-expanded', 'true');
+  const card = btn.closest('.pitem'); if (card) card.classList.add('mopen');   // keeps the next card's tag and ⋮ under this menu
 }
-function closeMenus() { document.querySelectorAll('.menu').forEach(m => m.remove()); document.querySelectorAll('[aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
+function closeMenus() { document.querySelectorAll('.menu').forEach(m => m.remove()); document.querySelectorAll('.mopen').forEach(c => c.classList.remove('mopen')); document.querySelectorAll('[aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
 const dots = (attr, id) => `<div class="mw"><button class="dots" ${attr}="${esc(id)}" aria-label="More options" aria-expanded="false">⋮</button></div>`;
 function bindMenus(attr, itemsFor) {
   document.querySelectorAll(`[${attr}]`).forEach(b => b.onclick = ev => { ev.stopPropagation(); menu(b, itemsFor(b.getAttribute(attr))); });
@@ -432,8 +443,82 @@ function codeForm(email, demoCode) {
     loginBox('New PIN saved. Log in with it now.', email);
   };
 }
+function profileForm() {
+  const me = S.me, adm = me.role === 'admin';
+  const mail = me.email || myLogin();
+  modal(`<h3>Profile</h3>
+    <div style="display:grid;gap:12px;margin:14px 0">
+      <div><label for="pf-name">Name *</label><input id="pf-name" value="${esc(me.name)}"></div>
+      <div><label for="pf-phone">Phone</label><input id="pf-phone" inputmode="tel" value="${esc(me.phone || '')}"></div>
+      <div><label>${adm && !isGmail(mail) ? 'Username' : 'Gmail'} *</label><div class="pfrow"><span>${esc(mail)}</span><button class="out" id="pf-mail">Change</button></div></div>
+      <div><label>PIN *</label><div class="pfrow"><span>••••</span><button class="out" id="pf-pin">Change</button></div></div>
+      <p class="mute" style="margin:0">${segs([roleName(me.role), me.last && 'Last login ' + fd(String(me.last).slice(0, 10))])}</p>
+    </div>
+    <div class="row"><button class="out grow" id="pf-close">Close</button><button class="grow" id="pf-save" data-save>Save</button></div>`);
+  $('pf-close').onclick = () => modal('');
+  $('pf-mail').onclick = () => adm ? loginChangeForm() : mailChangeForm();
+  $('pf-pin').onclick = pinForm;
+  $('pf-save').onclick = async () => {
+    const name = $('pf-name').value.trim();
+    if (!name) return toast('Enter your name.', true);
+    try { await call('saveProfile', [{ name, phone: $('pf-phone').value.trim() }], 'Saved'); } catch (e) { return; }
+    modal(''); render();
+  };
+}
+// run an action with the PIN typed in the form (so a wrong PIN can't log you out)
+async function withTypedPin(pin, fn, args, msg, newLogin, newPin) {
+  const keep = PIN; PIN = myLogin() + '\n' + pin; typedPin = true;
+  let d; try { d = await call(fn, args, msg); } catch (e) { PIN = keep; return null; } finally { typedPin = false; }
+  PIN = (newLogin || myLogin()) + '\n' + (newPin || pin);
+  if (!newLogin && !newPin) PIN = keep;
+  if (store.get('ht_pin')) store.set('ht_pin', PIN);
+  return d || {};
+}
+function loginChangeForm() {
+  modal(`<h3>Change username</h3>
+    <div style="display:grid;gap:10px;margin:14px 0">
+      <div><label for="lc-new">New username or Gmail *</label><input id="lc-new" autocapitalize="off" spellcheck="false"></div>
+      <div><label for="lc-pin">Current PIN *</label><input id="lc-pin" type="password" inputmode="numeric" autocomplete="current-password"></div>
+    </div>
+    <div class="row"><button class="out grow" id="lc-cancel">Cancel</button><button class="grow" id="lc-save" data-save>Save</button></div>`);
+  $('lc-new').focus();
+  $('lc-cancel').onclick = profileForm;
+  $('lc-save').onclick = async () => {
+    const v = $('lc-new').value.trim().toLowerCase();
+    if (!isGmail(v) && !isUsername(v)) return toast('Use a Gmail, or a username of 3–30 letters and numbers.', true);
+    if (!$('lc-pin').value.trim()) return toast('Enter your current PIN.', true);
+    if (await withTypedPin($('lc-pin').value.trim(), 'changeLogin', [v], 'Saved', v)) profileForm();
+  };
+}
+function mailChangeForm() {
+  modal(`<h3>Change Gmail</h3>
+    <div style="display:grid;gap:10px;margin:14px 0">
+      <div><label for="mc-new">New Gmail *</label><input id="mc-new" type="email" inputmode="email" autocapitalize="off" placeholder="name@gmail.com"></div>
+      <div><label for="mc-pin">Current PIN *</label><input id="mc-pin" type="password" inputmode="numeric" autocomplete="current-password"></div>
+    </div>
+    <div class="row"><button class="out grow" id="mc-cancel">Cancel</button><button class="grow" id="mc-send" data-save>Send code</button></div>`);
+  $('mc-new').focus();
+  $('mc-cancel').onclick = profileForm;
+  $('mc-send').onclick = async () => {
+    const v = $('mc-new').value.trim().toLowerCase(), pin = $('mc-pin').value.trim();
+    if (!isGmail(v)) return toast('Check the Gmail address.', true);
+    if (!pin) return toast('Enter your current PIN.', true);
+    const d = await withTypedPin(pin, 'sendLoginCode', [v]);
+    if (!d) return;
+    modal(`<h3>Change Gmail</h3>
+      <p class="mute" style="margin:8px 0 0">A code is on its way to ${esc(v)}. It works for 15 minutes.${d.demoCode ? ` (Demo code: <b>${d.demoCode}</b>)` : ''}</p>
+      <div style="display:grid;gap:10px;margin:14px 0"><div><label for="mc-code">Code *</label><input id="mc-code" inputmode="numeric" autocomplete="one-time-code"></div></div>
+      <div class="row"><button class="out grow" id="mc-back">Cancel</button><button class="grow" id="mc-save" data-save>Save</button></div>`);
+    $('mc-code').focus();
+    $('mc-back').onclick = profileForm;
+    $('mc-save').onclick = async () => {
+      if (!$('mc-code').value.trim()) return toast('Enter the code from the mail.', true);
+      if (await withTypedPin(pin, 'confirmLogin', [$('mc-code').value.trim()], 'Gmail changed', v)) profileForm();
+    };
+  };
+}
 function pinForm() {
-  modal(`<h3>Change my PIN</h3>
+  modal(`<h3>Change PIN</h3>
     <div style="display:grid;gap:10px;margin:14px 0">
       <div><label for="cp-old">Current PIN *</label><input id="cp-old" type="password" inputmode="numeric" autocomplete="current-password"></div>
       <div class="grid2" style="grid-template-columns:1fr 1fr">
@@ -443,16 +528,13 @@ function pinForm() {
     </div>
     <div class="row"><button class="out grow" id="cp-cancel">Cancel</button><button class="grow" id="cp-save" data-save>Save</button></div>`);
   $('cp-old').focus();
-  $('cp-cancel').onclick = () => modal('');
+  $('cp-cancel').onclick = profileForm;
   $('cp-save').onclick = async () => {
     const pin = $('cp-new').value.trim();
     if (!/^\d{4,8}$/.test(pin)) return toast('PIN must be 4 to 8 digits.', true);
     if (pin !== $('cp-new2').value.trim()) return toast('The two PINs don’t match.', true);
-    const keep = PIN; PIN = myLogin() + '\n' + $('cp-old').value.trim();
-    try { await call('changeMyPin', [pin], 'PIN changed'); } catch (e) { PIN = keep; return; }
-    const remembered = !!store.get('ht_pin');
-    PIN = myLogin() + '\n' + pin; if (remembered) store.set('ht_pin', PIN);
-    modal('');
+    if (!$('cp-old').value.trim()) return toast('Enter your current PIN.', true);
+    if (await withTypedPin($('cp-old').value.trim(), 'changeMyPin', [pin], 'PIN changed', null, pin)) profileForm();
   };
 }
 async function logout(msg) {
@@ -497,8 +579,8 @@ function chrome() {
   $('who-n').innerHTML = `<span class="nfull">${esc(nm)}</span><span class="nfirst">${esc(nm.split(/\s+/)[0])}</span>`;   // phones show the first name
   $('auth').textContent = loggedIn() ? 'Log out' : 'Log in';
   $('who-t').classList.toggle('me', loggedIn());
-  $('who-t').title = loggedIn() ? 'Change my PIN' : '';
-  $('who-t').onclick = ev => { if (!loggedIn()) return; ev.stopPropagation(); menu($('who-t'), [['Change my PIN', pinForm]]); };
+  $('who-t').title = loggedIn() ? 'Profile' : '';
+  $('who-t').onclick = ev => { if (!loggedIn()) return; ev.stopPropagation(); closeMenus(); profileForm(); };
   document.querySelectorAll('[data-demo]').forEach(b => b.classList.toggle('off', b.dataset.demo !== Demo.role));
 }
 function leave(next) {
@@ -527,7 +609,8 @@ function render() {
 function rHome() {
   const q = V.search.toLowerCase();
   const match = p => !q || String(p.Name).toLowerCase().includes(q) || String(p.Phone || '').includes(q);
-  const sorted = S.patients.filter(match).sort((a, b) => String(a.Name).localeCompare(String(b.Name)));
+  const mine = p => p.Self && p.Self === S.me.id ? 0 : 1;
+  const sorted = S.patients.filter(match).sort((a, b) => mine(a) - mine(b) || String(a.Name).localeCompare(String(b.Name)));
   const info = pid => { const es = entriesOf(pid); return es.length ? `Last report ${fd(es[0].date)}` : 'No reports yet'; };
   const recent = S.patients.flatMap(p => entriesOf(p.ID).map(e => Object.assign({ pid: p.ID, name: p.Name }, e)))
     .sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1)).slice(0, 3);
@@ -538,11 +621,11 @@ function rHome() {
     return n ? `<span class="tag h">${n} out of range</span>` : '<span class="tag o">Normal</span>';
   };
   const card = p => {
-    const by = loggedIn() && p.Owner !== S.me.id && ownerName(p) ? `${p.SharedMe ? 'Shared' : 'Added'} by ${ownerName(p)}` : '';
+    const by = loggedIn() && p.Owner !== S.me.id && !p.Self && ownerName(p) ? `${p.SharedMe ? 'Shared' : 'Added'} by ${ownerName(p)}` : '';
     return `<div class="pitem${loggedIn() ? (canWriteP(p) ? '' : ' ro') : ' np'}">
       <button class="popen" data-pid="${esc(p.ID)}">
         ${avatar(p.Name)}
-        <span class="grow"><b>${esc(p.Name)}</b>
+        <span class="grow"><b>${nameLbl(p)}</b>
           ${p.Age || p.Sex ? `<span class="mute">${segs([p.Age && p.Age + ' yrs', p.Sex])}</span>` : ''}
           ${p.Phone ? `<span class="mute">${esc(p.Phone)}</span>` : ''}
           ${by ? `<span class="mute">${esc(by)}</span>` : ''}
@@ -582,9 +665,9 @@ function personItems(p) {
   const pub = p.Visibility === 'public';
   if (!isOwnerP(p)) return [['Edit details', () => patientForm(p)]];   // shared with me: details only
   return [['Edit details', () => patientForm(p)], ['Share', () => shareForm(p)],
-    [pub ? 'Make private' : 'Make public', () => call('setVisibility', [p.ID, pub ? 'private' : 'public'], pub ? 'Now private' : 'Now public').then(render)],
-    ['Delete person', () => confirmBox(`Move ${p.Name} and all their reports and medicines to the Trash? The admin can restore them for 30 days.`,
-      () => call('deletePatient', [p.ID], 'Moved to Trash').then(() => V.screen === 'patient' ? go('patients', null) : render()), 'Move to Trash'), true]];
+    [pub ? 'Make private' : 'Make public', () => call('setVisibility', [p.ID, pub ? 'private' : 'public'], pub ? 'Now private' : 'Now public').then(render)]]
+    .concat(p.Self ? [] : [['Delete person', () => confirmBox(`Move ${p.Name} and all their reports and medicines to the Trash? The admin can restore them for 30 days.`,
+      () => call('deletePatient', [p.ID], 'Moved to Trash').then(() => V.screen === 'patient' ? go('patients', null) : render()), 'Move to Trash'), true]]);
 }
 function shareForm(p) {
   p = S.patients.find(x => x.ID === p.ID) || p;
@@ -615,16 +698,17 @@ function shareForm(p) {
 }
 function patientForm(p) {
   p = p || { Visibility: 'private' };
-  const owners = isAdmin() && p.ID ? S.users : [];
+  const owners = isAdmin() && p.ID && !p.Self ? S.users : [];
   const own = !p.ID || isOwnerP(p);
+  const lockName = !!p.Self && p.Self !== S.me.id && !isAdmin();   // only they (or the admin) rename their own card
   modal(`<h3>${p.ID ? 'Edit person' : 'Add person'}</h3>
     <div style="display:grid;gap:10px;margin:14px 0">
-      <div><label for="f-name">Name *</label><input id="f-name" value="${esc(p.Name)}"></div>
+      <div><label for="f-name">Name *</label><input id="f-name" value="${esc(p.Name)}"${lockName ? ' disabled' : ''}></div>
       <div class="grid2">
         <div><label for="f-age">Age</label><input id="f-age" inputmode="numeric" value="${esc(p.Age)}"></div>
         <div><label for="f-sex">Sex</label><select id="f-sex">${['', 'Male', 'Female', 'Other'].map(s => `<option ${s === p.Sex ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
       </div>
-      <div><label for="f-phone">Phone</label><input id="f-phone" inputmode="tel" value="${esc(p.Phone)}"></div>
+      <div><label for="f-phone">Phone</label><input id="f-phone" inputmode="tel" value="${esc(p.Phone)}"${lockName ? ' disabled' : ''}></div>
       <div><label for="f-notes">Notes</label><textarea id="f-notes" rows="2">${esc(p.Notes)}</textarea></div>
       <div class="grid2" style="grid-template-columns:1fr 1fr">
         <div><label for="f-h">Height (cm)</label><input id="f-h" inputmode="decimal" value="${esc(p.Height)}"></div>
@@ -654,7 +738,7 @@ function patientForm(p) {
     $('f-vis-note').textContent = v === 'public' ? 'Anyone with the app link can see this person’s reports, graphs and medicines, without logging in. Phone and notes stay hidden.' : 'Only the owner and the admin can see this person.';
   };
   if (own) { document.querySelectorAll('[name=f-vis]').forEach(r => r.onchange = visNote); visNote(); }
-  $('f-name').focus();
+  if (!lockName) $('f-name').focus();
   $('f-cancel').onclick = () => modal('');
   $('f-save').onclick = async () => {
     const data = { id: p.ID, name: $('f-name').value, age: $('f-age').value, sex: $('f-sex').value, phone: $('f-phone').value, notes: $('f-notes').value,
@@ -681,7 +765,7 @@ function rPatient() {
     <button class="out" id="back">← All people</button>
     <div class="row" style="margin-top:16px">
       ${avatar(p.Name)}
-      <div class="grow" style="min-width:0"><h2 class="pname">${esc(p.Name)}</h2>
+      <div class="grow" style="min-width:0"><h2 class="pname">${nameLbl(p)}</h2>
         <div class="mute">${segs([p.Age && p.Age + ' yrs', p.Sex, p.Phone])}</div></div>
       ${loggedIn() ? `<span class="pside">${visTag(p)}${w ? '' : `<span class="eye" title="View only">${EYE}</span>`}</span>` : ''}
       ${w ? dots('data-pp', p.ID) : ''}
@@ -1525,6 +1609,9 @@ const Demo = (() => {
   D.patients.push({ ID: 'P2', Name: 'Nasrin Akter', Age: 54, Sex: 'Female', Phone: '01800000000', Notes: '', Owner: 'U2', Visibility: 'private' });
   D.patients[1].Shared = ['U3'];   // Rina shared Nasrin with Kamal
   D.patients.push({ ID: 'P3', Name: 'Rahim Uddin', Age: 35, Sex: 'Male', Phone: '01900000000', Notes: '', Owner: 'U2', Visibility: 'public' });
+  D.patients.push({ ID: 'P4', Name: 'Rina', Owner: 'U2', Visibility: 'private', Self: 'U2', Phone: '' }, { ID: 'P5', Name: 'Kamal', Owner: 'U3', Visibility: 'private', Self: 'U3', Phone: '' });
+  const ensureSelf = u => { if (u && u.Role === 'editor' && !D.patients.some(p => p.Self === u.ID && !p.DelID)) D.patients.push({ ID: 'P' + Date.now(), Name: u.Name, Phone: u.Phone || '', Owner: u.ID, Visibility: 'private', Self: u.ID }); };
+  const syncSelf = (uid, name, phone) => D.patients.forEach(p => { if (p.Self === uid && !p.DelID) { p.Name = name; p.Phone = phone; D.entries.concat(D.meds, D.cycles).forEach(r => { if (r.PatientID === p.ID) r.Patient = name; }); } });
   let seq = 0;
   const add = (pid, d, rep, vals, note, by) => { const p = D.patients.find(x => x.ID === pid), id = 'E' + (++seq); Object.keys(vals).forEach(k => { const t = D.templates.find(x => x.Report === rep && x.Parameter === k); D.entries.push({ EntryID: id, PatientID: pid, Patient: p.Name, Date: d, Report: rep, Parameter: k, Value: vals[k], Unit: t ? t.Unit : '', Note: note || '', Photo: '', SavedBy: by }); }); };
   const hb = [12.1, 11.4, 10.8, 11.6, 12.4, 13.1], wbc = [9.2, 12.5, 14.1, 10.3, 8.1, 7.4], plt = [210, 160, 120, 145, 190, 230], neu = [62, 70, 78, 71, 64, 60];
@@ -1542,8 +1629,8 @@ const Demo = (() => {
     const me = meRow();
     const pats = liveRows('patients').filter(p => canSee(me, p)), see = new Set(pats.map(p => p.ID));
     const out = {
-      me: me ? { id: me.ID, name: me.Name, role: me.Role } : { id: '', name: '', role: 'public' },
-      patients: me ? pats : pats.map(p => ({ ID: p.ID, Name: p.Name, Age: p.Age, Sex: p.Sex, Visibility: 'public' })),
+      me: me ? { id: me.ID, name: me.Name, role: me.Role, email: me.Email, phone: me.Phone || '', last: me.LastLogin || '' } : { id: '', name: '', role: 'public' },
+      patients: me ? pats : pats.map(p => ({ ID: p.ID, Name: p.Name, Age: p.Age, Sex: p.Sex, Visibility: 'public', Self: '' })),
       templates: D.templates,
       entries: liveRows('entries').filter(r => see.has(r.PatientID)).map(r => me ? r : Object.assign({}, r, { SavedBy: '' })),
       meds: liveRows('meds').filter(r => see.has(r.PatientID)),
@@ -1572,9 +1659,11 @@ const Demo = (() => {
       const vis = p.visibility === 'public' ? 'public' : 'private';
       const em = { Height: Number(p.height) || '', Blood: p.blood || '', Allergy: p.allergy || '', Doctor: p.doctor || '', DoctorPhone: p.doctorPhone || '', Contact: p.contact || '', ContactPhone: p.contactPhone || '' };
       if (p.id) {
-        const cur = wp(me, p.id);
-        Object.assign(cur, em, { Name: name, Age: p.age, Sex: p.sex, Phone: p.phone, Notes: p.notes }, isOwner(me, cur) ? { Visibility: vis, Owner: me.Role === 'admin' && p.owner ? p.owner : cur.Owner } : {});
-        D.entries.concat(D.meds).forEach(r => { if (r.PatientID === p.id) r.Patient = name; });
+        const cur = wp(me, p.id), keep = cur.Self && me.ID !== cur.Self && me.Role !== 'admin';
+        const nm = keep ? cur.Name : name, ph = keep ? cur.Phone : p.phone;
+        Object.assign(cur, em, { Name: nm, Age: p.age, Sex: p.sex, Phone: ph, Notes: p.notes }, isOwner(me, cur) ? { Visibility: vis, Owner: me.Role === 'admin' && p.owner && !cur.Self ? p.owner : cur.Owner } : {});
+        D.entries.concat(D.meds).forEach(r => { if (r.PatientID === p.id) r.Patient = nm; });
+        if (cur.Self && !keep) { const u = D.users.find(x => x.ID === cur.Self); if (u) { u.Name = nm; u.Phone = ph; } }
       } else D.patients.push(Object.assign({ ID: 'P' + Date.now(), Name: name, Age: p.age, Sex: p.sex, Phone: p.phone, Notes: p.notes, Owner: me.ID, Visibility: vis }, em));
       return all();
     },
@@ -1599,13 +1688,17 @@ const Demo = (() => {
       api.uid = u.ID; api.role = u.Role; u.LastLogin = today(); return all();
     },
     changeMyPin() { need(); return all(); },
+    saveProfile(_, p) { const me = need(), name = String(p.name || '').trim(); if (!name) fail('Enter your name.'); me.Name = name; me.Phone = p.phone || ''; syncSelf(me.ID, name, me.Phone); return all(); },
+    changeLogin(_, v) { const me = admin(); if (D.users.some(u => u.Email === v && u.ID !== me.ID)) fail('This Gmail is already used by another member.'); me.Email = v; return all(); },
+    sendLoginCode(_, v) { const me = need(); if (D.users.some(u => u.Email === v && u.ID !== me.ID)) fail('This Gmail is already used by another member.'); D.newMail = v; return { ok: true, demoCode: '123456' }; },
+    confirmLogin(_, code) { const me = need(); if (code !== '123456') fail('Wrong code.'); me.Email = D.newMail; return all(); },
     requestAccess(r) {
       if (!D.signup) fail('Create account is turned off. Ask the admin.');
       if (D.users.some(u => u.Email === r.email)) fail('This Gmail already has an account. Use Forgot PIN? if you can’t log in.');
       if (D.requests.some(u => u.email === r.email)) fail('A request with this Gmail is already waiting for the admin.');
       D.requests.push({ id: 'R' + Date.now(), name: r.name, email: r.email, message: r.message, at: today() }); return { ok: true };
     },
-    approveRequest(_, id) { admin(); const r = D.requests.find(x => x.id === id); D.requests = D.requests.filter(x => x.id !== id); D.users.push({ ID: 'U' + Date.now(), Name: r.name, Role: 'editor', Email: r.email, LastLogin: '' }); return all(); },
+    approveRequest(_, id) { admin(); const r = D.requests.find(x => x.id === id); D.requests = D.requests.filter(x => x.id !== id); const nu = { ID: 'U' + Date.now(), Name: r.name, Role: 'editor', Email: r.email, LastLogin: '' }; D.users.push(nu); ensureSelf(nu); return all(); },
     rejectRequest(_, id) { admin(); D.requests = D.requests.filter(x => x.id !== id); return all(); },
     setSignup(_, on) { admin(); D.signup = !!on; return all(); },
     sendCode() { return { ok: true, demoCode: '123456' }; },
@@ -1624,7 +1717,7 @@ const Demo = (() => {
       p.TxStarts = keep.concat([{ d: c.start, no: Number(c.no) || 0 }], c.next ? [{ d: c.next, no: 0 }] : []).map(x => x.d + (x.no ? ':' + x.no : '')).join(',');
       return all();
     },
-    deletePatient(_, id) { const me = need(); if (!isOwner(me, wp(me, id))) fail('Only the person who added them, or the admin, can delete them.'); const del = 'D' + Date.now(); mark('patients', r => r.ID === id, del, me.Name); mark('entries', r => r.PatientID === id, del, me.Name); mark('meds', r => r.PatientID === id, del, me.Name); mark('cycles', r => r.PatientID === id, del, me.Name); return all(); },
+    deletePatient(_, id) { const me = need(), cur = wp(me, id); if (!isOwner(me, cur)) fail('Only the person who added them, or the admin, can delete them.'); if (cur.Self) fail('This is ' + cur.Name + '’s own card. It can’t be deleted.'); const del = 'D' + Date.now(); mark('patients', r => r.ID === id, del, me.Name); mark('entries', r => r.PatientID === id, del, me.Name); mark('meds', r => r.PatientID === id, del, me.Name); mark('cycles', r => r.PatientID === id, del, me.Name); return all(); },
     saveTemplate(_, t) {
       need(); const name = String(t.name || '').trim(); if (!name) fail('Group name is required.'); if (!t.params.length) fail('Add at least one test.');
       const old = t.oldName || name; if (old !== name && D.templates.some(r => r.Report === name)) fail('A test group with this name already exists.');
@@ -1676,11 +1769,11 @@ const Demo = (() => {
     purgeItem(_, del) { admin(); ['patients', 'entries', 'meds', 'cycles'].forEach(k => D[k] = D[k].filter(r => r.DelID !== del)); return all(); },
     saveUser(_, u) {
       admin(); if (!String(u.name || '').trim()) fail('Enter a name.');
-      if (u.id) { const x = D.users.find(q => q.ID === u.id); if (x.Role === 'admin' && u.role !== 'admin' && D.users.filter(q => q.Role === 'admin').length < 2) fail('There must be at least one admin.'); x.Name = u.name.trim(); x.Role = u.role; x.Email = u.email || ''; }
-      else { if (D.users.some(q => q.Email === u.email)) fail('This Gmail is already used by another member.'); D.users.push({ ID: 'U' + Date.now(), Name: u.name.trim(), Role: u.role, Email: u.email || '' }); }
+      if (u.id) { const x = D.users.find(q => q.ID === u.id); if (x.Role === 'admin' && u.role !== 'admin' && D.users.filter(q => q.Role === 'admin').length < 2) fail('There must be at least one admin.'); x.Name = u.name.trim(); x.Role = u.role; x.Email = u.email || ''; syncSelf(x.ID, x.Name, x.Phone || ''); if (x.Role === 'admin') D.patients.forEach(p => { if (p.Self === x.ID) p.Self = ''; }); else ensureSelf(x); }
+      else { if (D.users.some(q => q.Email === u.email)) fail('This Gmail is already used by another member.'); const nu = { ID: 'U' + Date.now(), Name: u.name.trim(), Role: u.role, Email: u.email || '' }; D.users.push(nu); ensureSelf(nu); }
       return all();
     },
-    removeUser(_, id) { const me = admin(); if (id === me.ID) fail('You can’t remove yourself.'); D.patients.forEach(p => { if (p.Owner === id) p.Owner = me.ID; }); D.users = D.users.filter(u => u.ID !== id); return all(); },
+    removeUser(_, id) { const me = admin(); if (id === me.ID) fail('You can’t remove yourself.'); D.patients.filter(p => p.Self === id && !p.DelID).forEach(c => { const del = 'D' + Date.now(); mark('patients', r => r.ID === c.ID, del, me.Name); ['entries', 'meds', 'cycles'].forEach(k => mark(k, r => r.PatientID === c.ID, del, me.Name)); c.Self = ''; }); D.patients.forEach(p => { if (p.Owner === id) p.Owner = me.ID; }); D.users = D.users.filter(u => u.ID !== id); return all(); },
     backupNow() { admin(); D.backup = stamp(); return all(); },
     importData(_, data) {
       const me = admin(); let np = 0;
