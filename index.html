@@ -151,6 +151,11 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
 .narrow{max-width:420px;margin:40px auto}
 .pname{font-size:clamp(21px,1.2vw + 17px,28px);overflow-wrap:anywhere}
+.tlinks{display:flex;justify-content:space-between;margin-top:16px}.tlink{background:none;border:0;box-shadow:none;padding:0;min-height:0;width:auto;color:var(--navy2);font-size:14px;font-weight:600;cursor:pointer}
+#modal .tlink,main .tlink{width:auto}.tlink:hover{text-decoration:underline}
+.badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:3px;border-radius:999px;background:var(--hot);color:#fff;font-size:12px;line-height:20px;text-align:center}
+#who-t.me{cursor:pointer}
+#nav button{position:relative}#nav .badge{position:absolute;top:3px;right:3px;margin:0;min-width:16px;padding:0 4px;font-size:11px;line-height:16px}
 .emg{border-left:4px solid var(--hot)}.emg .el{padding:3px 0}.emg a{color:var(--navy2);font-weight:600;text-decoration:none}
 .tick{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink);cursor:pointer}.tick input{width:20px;height:20px;min-height:0;accent-color:var(--navy2);flex:none}
 .rrow{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:8px}
@@ -182,7 +187,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
 <script>
 {
 /* ================= state ================= */
-const S = { me: { role: 'public' }, patients: [], templates: [], entries: [], meds: [], cycles: [], owners: {}, trash: [], users: [], backup: {} };
+const S = { me: { role: 'public' }, patients: [], templates: [], entries: [], meds: [], cycles: [], requests: [], signup: true, owners: {}, trash: [], users: [], backup: {} };
 const V = { screen: 'patients', pid: null, tab: 'hist', edit: null, search: '', report: '', sel: {}, perRow: 2, range: 'all', hist: '', photo: null, keepPhoto: true, date: '', draft: null };
 let PIN = '', charts = [];
 const $ = id => document.getElementById(id);
@@ -198,7 +203,11 @@ const AV = [['#dce8fb', '#0a3f9a'], ['#d3ebf8', '#0b63b8'], ['#d3efee', '#0b7f87
 const avatar = (n, small) => { let h = 0; for (const c of String(n || '')) h = (h * 31 + c.charCodeAt(0)) % 997; const [bg, fg] = AV[h % AV.length]; return `<span class="av${small ? ' s' : ''}" style="background:${bg};color:${fg}">${initial(n)}</span>`; };
 const loggedIn = () => S.me.role === 'editor' || S.me.role === 'admin';
 const isAdmin = () => S.me.role === 'admin';
-const canWriteP = p => !!p && (isAdmin() || (loggedIn() && p.Owner === S.me.id));
+const canWriteP = p => !!p && (isAdmin() || (loggedIn() && (p.Owner === S.me.id || !!p.SharedMe)));
+const isOwnerP = p => !!p && (isAdmin() || (loggedIn() && p.Owner === S.me.id));
+const isGmail = x => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(x || ''));
+const isUsername = x => /^[a-z0-9._-]{3,30}$/i.test(String(x || ''));
+const myLogin = () => String(PIN).split('\n')[0];
 const ownerName = p => (S.owners || {})[p.Owner] || '';
 const roleName = r => r[0].toUpperCase() + r.slice(1);
 const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
@@ -213,7 +222,7 @@ if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API
 const gsr = !!(window.google && google.script && google.script.run);   // page served by Google itself
 const live = gsr || !!API_URL;
 function api(fn, ...args) {
-  if (fn !== 'setupAdmin') args.unshift(PIN);
+  if (!['setupAdmin', 'requestAccess', 'sendCode', 'resetPin'].includes(fn)) args.unshift(PIN);   // these work without logging in
   if (!gsr && API_URL) {
     return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn, args }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', redirect: 'follow' })
       .catch(() => { throw new Error('No connection. Check the internet and try again.'); })
@@ -226,7 +235,7 @@ function api(fn, ...args) {
 const clean = m => String(m || 'Something went wrong.').replace(/^.*?(LOCKED:|PIN:)/, '$1').replace(/^(Error|Exception):\s*/, '').replace(/^(PIN|LOCKED):\s*/, '');
 function take(d) {
   ['patients', 'templates', 'entries', 'meds', 'cycles'].forEach(k => S[k] = d[k] || []);
-  S.me = d.me; S.owners = d.owners || {}; S.trash = d.trash || []; S.users = d.users || []; S.backup = d.backup || {};
+  S.me = d.me; S.owners = d.owners || {}; S.trash = d.trash || []; S.users = d.users || []; S.backup = d.backup || {}; S.requests = d.requests || []; S.signup = d.signup !== false;
 }
 async function call(fn, args, okMsg) {
   busy(true);
@@ -318,32 +327,124 @@ const segs = a => a.filter(Boolean).map(x => `<span class="nw">${esc(x)}</span>`
 function visTag(p) { return loggedIn() ? (p.Visibility === 'public' ? '<span class="tag o">Public</span>' : '<span class="tag pv">Private</span>') : ''; }
 
 /* ================= log in / log out ================= */
-function loginBox(msg) {
+function loginBox(msg, login) {
   modal(`<h3>Log in</h3>
-    <p class="mute">For editors and the admin. Forgot your PIN? Editors: ask the admin. Admin: open the Google Sheet → menu <b>Family Care</b> → <b>Reset an admin PIN</b>.</p>
     ${msg ? `<p class="prob">${esc(msg)}</p>` : ''}
-    <form id="lf"><input id="l-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" aria-label="PIN">
-    <label class="row" style="margin:12px 0;color:var(--ink)"><input id="l-rem" type="checkbox" checked style="width:20px;min-height:20px">Remember on this device</label>
-    <div class="row"><button type="button" class="out grow" id="l-cancel">Cancel</button><button class="grow" data-save>Log in</button></div></form>`);
-  $('l-pin').focus();
+    <form id="lf" style="display:grid;gap:10px;margin-top:12px">
+      <div><label for="l-user">Gmail</label><input id="l-user" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="name@gmail.com" value="${esc(login || '')}"></div>
+      <div><label for="l-pin">PIN</label><input id="l-pin" type="password" inputmode="numeric" autocomplete="current-password"></div>
+      <label class="row" style="margin:2px 0;color:var(--ink);justify-content:flex-start"><input id="l-rem" type="checkbox" checked style="width:20px;min-height:20px">Remember on this device</label>
+      <div class="row"><button type="button" class="out grow" id="l-cancel">Cancel</button><button class="grow" data-save>Log in</button></div></form>
+    <div class="tlinks">${S.signup ? '<button class="tlink" id="l-new">Create account</button>' : '<span></span>'}<button class="tlink" id="l-forgot">Forgot PIN?</button></div>
+    ${live ? '' : '<p class="mute" style="font-size:14px;margin:12px 0 0">Demo: log in as <b>fcboss</b> (admin) or <b>rina@gmail.com</b> (editor), any PIN.</p>'}`);
+  $(login ? 'l-pin' : 'l-user').focus();
   $('l-cancel').onclick = () => modal('');
+  if ($('l-new')) $('l-new').onclick = () => requestForm();
+  $('l-forgot').onclick = () => forgotForm($('l-user').value.trim());
   $('lf').onsubmit = async ev => {
     ev.preventDefault();
-    const pin = $('l-pin').value.trim();
-    if (pin) tryLogin(pin, $('l-rem').checked);
+    const user = $('l-user').value.trim().toLowerCase(), pin = $('l-pin').value.trim();
+    if (!user) return toast('Enter your Gmail.', true);
+    if (pin) tryLogin(user, pin, $('l-rem').checked);
   };
 }
-async function tryLogin(pin, remember) {
-  const old = PIN; PIN = pin;
+async function tryLogin(user, pin, remember) {
+  const old = PIN; PIN = user + '\n' + pin;
   busy(true);
   try {
-    const d = await api('getAll');
-    take(d); store.set('ht_pin', remember ? pin : '');
+    const d = await api('login');
+    take(d); store.set('ht_pin', remember ? PIN : '');
     modal(''); toast(`Logged in as ${S.me.name}`); V.screen = 'patients'; render();
   } catch (e) {
     PIN = old;
-    loginBox(clean(String(e && e.message || e)));
+    loginBox(clean(String(e && e.message || e)), user);
   } finally { busy(false); }
+}
+function requestForm() {
+  modal(`<h3>Create account</h3>
+    <div style="display:grid;gap:10px;margin:14px 0">
+      <div><label for="q-name">Name *</label><input id="q-name"></div>
+      <div><label for="q-mail">Gmail *</label><input id="q-mail" type="email" inputmode="email" autocapitalize="off" placeholder="name@gmail.com"></div>
+      <div class="grid2" style="grid-template-columns:1fr 1fr">
+        <div><label for="q-pin">PIN *</label><input id="q-pin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="4–8 digits"></div>
+        <div><label for="q-pin2">PIN again *</label><input id="q-pin2" type="password" inputmode="numeric" autocomplete="new-password"></div>
+      </div>
+      <div><label for="q-msg">Message</label><textarea id="q-msg" rows="2" placeholder="I am Fahim’s brother"></textarea></div>
+    </div>
+    <div class="row"><button class="out grow" id="q-cancel">Cancel</button><button class="grow" id="q-send" data-save>Send</button></div>`);
+  $('q-name').focus();
+  $('q-cancel').onclick = () => loginBox();
+  $('q-send').onclick = async () => {
+    const r = { name: $('q-name').value.trim(), email: $('q-mail').value.trim().toLowerCase(), pin: $('q-pin').value.trim(), message: $('q-msg').value };
+    if (!r.name) return toast('Enter your name.', true);
+    if (!isGmail(r.email)) return toast('Check the Gmail address.', true);
+    if (!/^\d{4,8}$/.test(r.pin)) return toast('PIN must be 4 to 8 digits.', true);
+    if (r.pin !== $('q-pin2').value.trim()) return toast('The two PINs don’t match.', true);
+    try { await call('requestAccess', [r]); } catch (e) { return; }
+    modal(`<h3>Request sent</h3><p>We sent a mail to <b>${esc(r.email)}</b>. You can log in when the admin approves your request.</p>
+      <div class="row"><button id="q-ok">OK</button></div>`);
+    $('q-ok').onclick = () => modal('');
+  };
+}
+function forgotForm(user) {
+  modal(`<h3>Forgot PIN?</h3>
+    <div style="display:grid;gap:10px;margin:14px 0">
+      <div><label for="fp-mail">Gmail *</label><input id="fp-mail" type="email" inputmode="email" autocapitalize="off" placeholder="name@gmail.com" value="${esc(isGmail(user) ? user : '')}"></div>
+    </div>
+    <div class="row"><button class="out grow" id="fp-cancel">Cancel</button><button class="grow" id="fp-send" data-save>Send code</button></div>`);
+  $('fp-mail').focus();
+  $('fp-cancel').onclick = () => loginBox();
+  $('fp-send').onclick = async () => {
+    const email = $('fp-mail').value.trim().toLowerCase();
+    if (!isGmail(email)) return toast('Check the Gmail address.', true);
+    let d; try { d = await call('sendCode', [email]); } catch (e) { return; }
+    codeForm(email, d && d.demoCode);
+  };
+}
+function codeForm(email, demoCode) {
+  modal(`<h3>Set a new PIN</h3>
+    <p class="mute" style="margin:8px 0 0">If ${esc(email)} has an account, a code is on its way. It works for 15 minutes.${demoCode ? ` (Demo code: <b>${demoCode}</b>)` : ''}</p>
+    <div style="display:grid;gap:10px;margin:14px 0">
+      <div><label for="fc-code">Code *</label><input id="fc-code" inputmode="numeric" autocomplete="one-time-code"></div>
+      <div class="grid2" style="grid-template-columns:1fr 1fr">
+        <div><label for="fc-pin">New PIN *</label><input id="fc-pin" type="password" inputmode="numeric" autocomplete="new-password"></div>
+        <div><label for="fc-pin2">PIN again *</label><input id="fc-pin2" type="password" inputmode="numeric" autocomplete="new-password"></div>
+      </div>
+    </div>
+    <div class="row"><button class="out grow" id="fc-cancel">Cancel</button><button class="grow" id="fc-save" data-save>Save</button></div>`);
+  $('fc-code').focus();
+  $('fc-cancel').onclick = () => loginBox('', email);
+  $('fc-save').onclick = async () => {
+    const pin = $('fc-pin').value.trim();
+    if (!$('fc-code').value.trim()) return toast('Enter the code from the mail.', true);
+    if (!/^\d{4,8}$/.test(pin)) return toast('PIN must be 4 to 8 digits.', true);
+    if (pin !== $('fc-pin2').value.trim()) return toast('The two PINs don’t match.', true);
+    try { await call('resetPin', [email, $('fc-code').value.trim(), pin]); } catch (e) { return; }
+    loginBox('New PIN saved. Log in with it now.', email);
+  };
+}
+function pinForm() {
+  modal(`<h3>Change my PIN</h3>
+    <div style="display:grid;gap:10px;margin:14px 0">
+      <div><label for="cp-old">Current PIN *</label><input id="cp-old" type="password" inputmode="numeric" autocomplete="current-password"></div>
+      <div class="grid2" style="grid-template-columns:1fr 1fr">
+        <div><label for="cp-new">New PIN *</label><input id="cp-new" type="password" inputmode="numeric" autocomplete="new-password"></div>
+        <div><label for="cp-new2">PIN again *</label><input id="cp-new2" type="password" inputmode="numeric" autocomplete="new-password"></div>
+      </div>
+    </div>
+    <div class="row"><button class="out grow" id="cp-cancel">Cancel</button><button class="grow" id="cp-save" data-save>Save</button></div>`);
+  $('cp-old').focus();
+  $('cp-cancel').onclick = () => modal('');
+  $('cp-save').onclick = async () => {
+    const pin = $('cp-new').value.trim();
+    if (!/^\d{4,8}$/.test(pin)) return toast('PIN must be 4 to 8 digits.', true);
+    if (pin !== $('cp-new2').value.trim()) return toast('The two PINs don’t match.', true);
+    const keep = PIN; PIN = myLogin() + '\n' + $('cp-old').value.trim();
+    try { await call('changeMyPin', [pin], 'PIN changed'); } catch (e) { PIN = keep; return; }
+    const remembered = !!store.get('ht_pin');
+    PIN = myLogin() + '\n' + pin; if (remembered) store.set('ht_pin', PIN);
+    modal('');
+  };
 }
 async function logout(msg) {
   PIN = ''; store.set('ht_pin', ''); modal('');
@@ -359,6 +460,7 @@ function setupScreen() {
     <p class="mute">You’ll be the admin. Later you can add family members as editors.</p>
     <form id="sf" style="display:grid;gap:10px">
       <div><label for="s-name">Your name *</label><input id="s-name"></div>
+      <div><label for="s-user">Username or Gmail *</label><input id="s-user" autocapitalize="off" spellcheck="false" placeholder="You log in with this"></div>
       <div><label for="s-pin">Choose a PIN (4–8 digits) *</label><input id="s-pin" type="password" inputmode="numeric" autocomplete="off"></div>
       <div><label for="s-pin2">Type the PIN again *</label><input id="s-pin2" type="password" inputmode="numeric" autocomplete="off"></div>
       <button data-save>Start</button></form></div>`;
@@ -367,20 +469,26 @@ function setupScreen() {
     const pin = $('s-pin').value.trim();
     if (!/^\d{4,8}$/.test(pin)) return toast('PIN must be 4 to 8 digits.', true);
     if (pin !== $('s-pin2').value.trim()) return toast('The two PINs don’t match.', true);
-    PIN = pin;
-    await call('setupAdmin', [$('s-name').value, pin], 'Welcome');
-    store.set('ht_pin', pin); V.screen = 'patients'; render();
+    const user = $('s-user').value.trim().toLowerCase();
+    if (!isGmail(user) && !isUsername(user)) return toast('Use a Gmail, or a username of 3–30 letters and numbers.', true);
+    PIN = user + '\n' + pin;
+    await call('setupAdmin', [$('s-name').value, user, pin], 'Welcome');
+    store.set('ht_pin', PIN); V.screen = 'patients'; render();
   };
 }
 
 /* ================= navigation ================= */
 function chrome() {
   const items = [['patients', 'People'], ['export', 'Export']].concat(loggedIn() ? [['templates', 'Tests']] : [], isAdmin() ? [['settings', 'Settings']] : []);
-  $('nav').innerHTML = items.map(i => `<button data-go="${i[0]}" class="${V.screen === i[0] || (i[0] === 'patients' && V.screen === 'patient') ? 'on' : ''}">${i[1]}</button>`).join('');
+  const badge = k => k === 'settings' && S.requests.length ? `<span class="badge">${S.requests.length}</span>` : '';
+  $('nav').innerHTML = items.map(i => `<button data-go="${i[0]}" class="${V.screen === i[0] || (i[0] === 'patients' && V.screen === 'patient') ? 'on' : ''}">${i[1]}${badge(i[0])}</button>`).join('');
   $('nav').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go, null));
   $('who-r').textContent = loggedIn() ? roleName(S.me.role) : '';
   $('who-n').textContent = loggedIn() ? S.me.name : '';
   $('auth').textContent = loggedIn() ? 'Log out' : 'Log in';
+  $('who-t').classList.toggle('me', loggedIn());
+  $('who-t').title = loggedIn() ? 'Change my PIN' : '';
+  $('who-t').onclick = ev => { if (!loggedIn()) return; ev.stopPropagation(); menu($('who-t'), [['Change my PIN', pinForm]]); };
   document.querySelectorAll('[data-demo]').forEach(b => b.classList.toggle('off', b.dataset.demo !== Demo.role));
 }
 function leave(next) {
@@ -420,7 +528,7 @@ function rHome() {
     return n ? `<span class="tag h">${n} out of range</span>` : '<span class="tag o">Normal</span>';
   };
   const card = p => {
-    const by = loggedIn() && p.Owner !== S.me.id && ownerName(p) ? `Added by ${ownerName(p)}` : '';
+    const by = loggedIn() && p.Owner !== S.me.id && ownerName(p) ? `${p.SharedMe ? 'Shared' : 'Added'} by ${ownerName(p)}` : '';
     return `<div class="pitem${loggedIn() ? (canWriteP(p) ? '' : ' ro') : ' np'}">
       <button class="popen" data-pid="${esc(p.ID)}">
         ${avatar(p.Name)}
@@ -462,14 +570,43 @@ function rHome() {
 // the ⋮ menu of a person: on the People list and on the person's own page
 function personItems(p) {
   const pub = p.Visibility === 'public';
-  return [['Edit details', () => patientForm(p)],
+  if (!isOwnerP(p)) return [['Edit details', () => patientForm(p)]];   // shared with me: details only
+  return [['Edit details', () => patientForm(p)], ['Share', () => shareForm(p)],
     [pub ? 'Make private' : 'Make public', () => call('setVisibility', [p.ID, pub ? 'private' : 'public'], pub ? 'Now private' : 'Now public').then(render)],
     ['Delete person', () => confirmBox(`Move ${p.Name} and all their reports and medicines to the Trash? The admin can restore them for 30 days.`,
       () => call('deletePatient', [p.ID], 'Moved to Trash').then(() => V.screen === 'patient' ? go('patients', null) : render()), 'Move to Trash'), true]];
 }
+function shareForm(p) {
+  p = S.patients.find(x => x.ID === p.ID) || p;
+  const shares = p.Shares || [];
+  const pick = isAdmin() ? S.users.filter(u => u.role === 'editor' && u.id !== p.Owner && !shares.some(x => x.id === u.id) && isGmail(u.email)) : [];
+  modal(`<h3>Share ${esc(p.Name)}</h3>
+    <p class="mute" style="margin:8px 0 0">Editors you share with can see and change reports, medicines and details. They can’t delete, make public or share.</p>
+    <div style="margin:12px 0">
+      ${shares.map(x => `<div class="li"><div class="grow"><b>${esc(x.name)}</b><div class="mute" style="font-size:14px">${esc(x.email)}</div></div><button class="dots" data-sx="${esc(x.id)}" aria-label="Stop sharing with ${esc(x.name)}">✕</button></div>`).join('') || '<p class="mute" style="margin:0">Not shared with anyone.</p>'}
+    </div>
+    <div style="display:grid;gap:10px">
+      <div><label for="sh-mail">Editor’s Gmail</label><input id="sh-mail" type="email" inputmode="email" autocapitalize="off" placeholder="name@gmail.com"></div>
+      ${pick.length ? `<div><label for="sh-pick">Or choose an editor</label><select id="sh-pick"><option value=""></option>${pick.map(u => `<option value="${esc(u.email)}">${esc(u.name)} · ${esc(u.email)}</option>`).join('')}</select></div>` : ''}
+    </div>
+    <div class="row" style="margin-top:14px"><button class="out grow" id="sh-close">Close</button><button class="grow" id="sh-add" data-save>Share</button></div>`);
+  $('sh-close').onclick = () => { modal(''); render(); };
+  if ($('sh-pick')) $('sh-pick').onchange = ev => { $('sh-mail').value = ev.target.value; };
+  $('sh-add').onclick = async () => {
+    const email = $('sh-mail').value.trim().toLowerCase();
+    if (!isGmail(email)) return toast('Check the Gmail address.', true);
+    try { await call('shareAdd', [p.ID, email], 'Shared'); } catch (e) { return; }
+    shareForm(p);
+  };
+  document.querySelectorAll('[data-sx]').forEach(b => b.onclick = async () => {
+    try { await call('shareRemove', [p.ID, b.dataset.sx], 'Stopped sharing'); } catch (e) { return; }
+    shareForm(p);
+  });
+}
 function patientForm(p) {
   p = p || { Visibility: 'private' };
   const owners = isAdmin() && p.ID ? S.users : [];
+  const own = !p.ID || isOwnerP(p);
   modal(`<h3>${p.ID ? 'Edit person' : 'Add person'}</h3>
     <div style="display:grid;gap:10px;margin:14px 0">
       <div><label for="f-name">Name *</label><input id="f-name" value="${esc(p.Name)}"></div>
@@ -492,12 +629,12 @@ function patientForm(p) {
         <div><label for="f-con">Emergency contact</label><input id="f-con" placeholder="Fahim (son)" value="${esc(p.Contact)}"></div>
         <div><label for="f-conp">Contact phone</label><input id="f-conp" inputmode="tel" value="${esc(p.ContactPhone)}"></div>
       </div>
-      <div><label>Who can see this person?</label>
+      ${own ? `<div><label>Who can see this person?</label>
         <div class="checks">
           <label class="chip ${p.Visibility !== 'public' ? 'on' : ''}"><input type="radio" name="f-vis" value="private" ${p.Visibility !== 'public' ? 'checked' : ''}>Private</label>
           <label class="chip ${p.Visibility === 'public' ? 'on' : ''}"><input type="radio" name="f-vis" value="public" ${p.Visibility === 'public' ? 'checked' : ''}>Public</label>
         </div>
-        <div class="note" id="f-vis-note"></div></div>
+        <div class="note" id="f-vis-note"></div></div>` : ''}
       ${owners.length ? `<div><label for="f-owner">Owner (the editor who manages this person)</label><select id="f-owner">${owners.map(u => `<option value="${esc(u.id)}" ${u.id === p.Owner ? 'selected' : ''}>${esc(u.name)} (${roleName(u.role)})</option>`).join('')}</select></div>` : ''}
     </div>
     <div class="row"><button class="out grow" id="f-cancel">Cancel</button><button class="grow" id="f-save" data-save>Save</button></div>`);
@@ -506,12 +643,12 @@ function patientForm(p) {
     document.querySelectorAll('[name=f-vis]').forEach(r => r.parentElement.classList.toggle('on', r.checked));
     $('f-vis-note').textContent = v === 'public' ? 'Anyone with the app link can see this person’s reports, graphs and medicines, without logging in. Phone and notes stay hidden.' : 'Only the owner and the admin can see this person.';
   };
-  document.querySelectorAll('[name=f-vis]').forEach(r => r.onchange = visNote); visNote();
+  if (own) { document.querySelectorAll('[name=f-vis]').forEach(r => r.onchange = visNote); visNote(); }
   $('f-name').focus();
   $('f-cancel').onclick = () => modal('');
   $('f-save').onclick = async () => {
     const data = { id: p.ID, name: $('f-name').value, age: $('f-age').value, sex: $('f-sex').value, phone: $('f-phone').value, notes: $('f-notes').value,
-      visibility: document.querySelector('[name=f-vis]:checked').value, owner: $('f-owner') ? $('f-owner').value : '',
+      visibility: own ? document.querySelector('[name=f-vis]:checked').value : p.Visibility, owner: $('f-owner') ? $('f-owner').value : '',
       height: $('f-h').value.trim(), blood: $('f-blood').value, allergy: $('f-allergy').value, doctor: $('f-doc').value, doctorPhone: $('f-docp').value,
       contact: $('f-con').value, contactPhone: $('f-conp').value };
     if (!data.name.trim()) return toast('Enter a name.', true);
@@ -699,7 +836,7 @@ function tGraph() {
   const chosen = keys.filter(k => V.sel[k]);
   $('tab').innerHTML = `
     <div class="card">
-      <div class="sec-h"><h3>Which graphs do you want to see?</h3><button class="out" id="g-all">Select all</button><button class="out" id="g-none">Clear</button></div>
+      <div class="sec-h"><h3 style="flex:1 1 220px">Which graphs do you want to see?</h3><div class="row" style="flex-wrap:nowrap;margin-left:auto"><button class="out" id="g-all">Select all</button><button class="out" id="g-none">Clear</button></div></div>
       ${Object.keys(groups).map(g => `<div style="margin-top:10px"><div class="mute" style="margin-bottom:6px">${esc(g)}</div>
         <div class="checks">${groups[g].map(k => `<label class="chip ${V.sel[k] ? 'on' : ''}"><input type="checkbox" data-k="${esc(k)}" ${V.sel[k] ? 'checked' : ''}>${esc(k.split('|')[1])}</label>`).join('')}</div></div>`).join('')}
       <div class="grid2" style="margin-top:14px">
@@ -735,8 +872,22 @@ function tGraph() {
     else if (r.low != null) ds.push({ ...band, data: pts.map(() => r.low), fill: 'end' });
     const col = vals.map(v => flag(rep, par, v) ? '#c8435c' : '#0a3f9a');
     ds.push({ label: par, data: vals, borderColor: '#0a3f9a', backgroundColor: col, pointBackgroundColor: col, pointBorderColor: col, pointRadius: 5, pointHoverRadius: 7, borderWidth: 2.5, tension: .25 });
+    // a dashed line where each treatment cycle starts, between the report dates
+    const starts = txList(p).length ? txStarts(p, pts[pts.length - 1].Date).filter(x => x.d >= pts[0].Date) : [];
+    const cyclePlugin = { id: 'cycles', afterDatasetsDraw(ch) {
+      if (!starts.length) return;
+      const xs = ch.scales.x, area = ch.chartArea, g = ch.ctx;
+      starts.forEach(st => {
+        let i = pts.findIndex(x => x.Date >= st.d); if (i < 0) return;
+        let x = xs.getPixelForValue(i);
+        if (pts[i].Date > st.d && i > 0) { const a = pts[i - 1].Date, b = pts[i].Date; x = xs.getPixelForValue(i - 1) + (xs.getPixelForValue(i) - xs.getPixelForValue(i - 1)) * dayDiff(a, st.d) / dayDiff(a, b); }
+        g.save(); g.strokeStyle = 'rgba(77,104,144,.55)'; g.setLineDash([4, 4]); g.lineWidth = 1;
+        g.beginPath(); g.moveTo(x, area.top); g.lineTo(x, area.bottom); g.stroke();
+        g.setLineDash([]); g.fillStyle = '#4d6890'; g.font = '600 12px "Red Hat Text", sans-serif'; g.fillText('C' + st.no, x + 4, area.top + 12); g.restore();
+      });
+    } };
     const chart = new Chart(cv, {
-      type: 'line',
+      type: 'line', plugins: [cyclePlugin],
       data: { labels: pts.map(x => fd(x.Date)), datasets: ds },
       options: { responsive: true, maintainAspectRatio: false, animation: false,
         plugins: { legend: { display: false }, tooltip: { filter: i => i.datasetIndex === ds.length - 1, callbacks: { label: c => ` ${c.parsed.y} ${unit}` } } },
@@ -767,7 +918,34 @@ const t12 = t => { const h = Number(t.slice(0, 2)); return ((h + 11) % 12 + 1) +
 const listOf = v => String(v || '').split(',').filter(Boolean);
 const cycOf = v => { const o = {}; String(v || '').split(';').forEach(x => { const [k, d] = x.split('='); if (k && d) o[k] = d.split('').map(Number); }); return o; };
 const addDays = (ymdStr, n) => { const d = new Date(ymdStr + 'T12:00'); d.setDate(d.getDate() + n); return d; };
-const cycTxt = m => { const o = cycOf(m.Days); return Object.keys(o).sort().map(k => `Week ${k} (${o[k].length === 7 ? 'all days' : o[k].map(i => m.Start ? WD[addDays(m.Start, i).getDay()] : 'Day ' + (i + 1)).join(', ')})`).join(', '); };
+// Treatment cycle of a person (same rules as Code.gs): set dates in TxStarts, a new cycle every 28 days in between.
+const addD = (d, n) => ymd(addDays(d, n));
+function txList(p) {
+  const seen = {};
+  return String((p && p.TxStarts) || '').split(',').map(x => { const [d, n] = x.trim().split(':'); return { d, no: Number(n) || 0 }; })
+    .filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x.d) && !seen[x.d] && (seen[x.d] = 1)).sort((a, b) => a.d < b.d ? -1 : 1);
+}
+function txStarts(p, until) {
+  const ex = txList(p), out = []; let no = 0;
+  ex.forEach((e, i) => {
+    const nextEx = ex[i + 1] ? ex[i + 1].d : ''; let c = e.d; no = e.no || no + 1;
+    while (c <= until) { out.push({ d: c, no }); const nc = addD(c, 28); if (nextEx && addD(nc, 28) > nextEx) break; c = nc; no++; }
+  });
+  return out;
+}
+function cycleAt(p, d) {
+  const st = txStarts(p, d), last = st[st.length - 1];
+  if (!last) return null;
+  const day = dayDiff(last.d, d);
+  return day < 28 ? { no: last.no, start: last.d, day } : null;
+}
+const txNext = p => (txStarts(p, addD(today(), 400)).find(x => x.d > today()) || null);
+function txBase(p) {   // the start of the current (or last) cycle, for naming the days of a 4-week medicine
+  if (!txList(p).length) return '';
+  const st = txStarts(p, today());
+  return st.length ? st[st.length - 1].d : txList(p)[0].d;
+}
+const cycTxt = m => { const base = txBase(S.patients.find(p => p.ID === m.PatientID)) || m.Start; const o = cycOf(m.Days); return Object.keys(o).sort().map(k => `Week ${k} (${o[k].length === 7 ? 'all days' : o[k].map(i => base ? WD[addDays(base, i).getDay()] : 'Day ' + (i + 1)).join(', ')})`).join(', '); };
 const schedTxt = m => {
   if (!m.Repeat || !m.Times) return '';
   const when = m.Repeat === 'daily' ? 'Every day' : m.Repeat === 'weekly' ? '1-week cycle · ' + listOf(m.Days).map(d => WD[d]).join(', ') : m.Repeat === 'cycle' ? '4-week cycle · ' + cycTxt(m) : 'Every month, day ' + m.Days;
@@ -804,6 +982,41 @@ function remForm(p) {
   };
 }
 
+function txCard(p, w) {
+  const c = cycleAt(p, today()), nx = txNext(p), has = txList(p).length;
+  const now = !has ? 'Not set. Medicines on a 4-week cycle use their own start date.'
+    : c ? `<b>Cycle ${c.no}</b> · Week ${Math.floor(c.day / 7) + 1} · Day ${c.day + 1} · started ${esc(fd(c.start))}`
+    : nx ? 'Break between cycles' : 'Not started';
+  return `<div class="card"><div class="sec-h" style="margin-bottom:4px"><h3>Treatment cycle</h3><span class="grow"></span>${w ? '<button class="out" id="tx-edit">Edit</button>' : ''}</div>
+    <div class="el">${now}</div>${has && nx ? `<div class="el">Next cycle: <b>${esc(fd(nx.d))}</b> (Cycle ${nx.no})</div>` : ''}</div>`;
+}
+function txForm(p) {
+  const c = cycleAt(p, today()), list = txList(p);
+  const st = txStarts(p, today()), cur = c || st[st.length - 1];
+  const future = list.find(x => x.d > today());
+  modal(`<h3>Treatment cycle</h3>
+    <div style="display:grid;gap:10px;margin:14px 0">
+      <div class="grid2" style="grid-template-columns:1fr 1fr">
+        <div><label for="tx-start">Cycle started on *</label><input id="tx-start" type="date" value="${esc(cur ? (cur.start || cur.d) : today())}"></div>
+        <div><label for="tx-no">Cycle number</label><input id="tx-no" inputmode="numeric" value="${esc(cur ? cur.no : 1)}"></div>
+      </div>
+      <div><label for="tx-next">Next cycle starts on</label><input id="tx-next" type="date" value="${esc(future ? future.d : '')}"></div>
+      <p class="mute" style="font-size:14px;margin:0">Leave empty for every 28 days.</p>
+    </div>
+    <div class="row"><button class="out grow" id="tx-cancel">Cancel</button><button class="grow" id="tx-save" data-save>Save</button></div>
+    ${list.length ? '<div class="tlinks"><button class="tlink" id="tx-clear">Remove treatment cycle</button><span></span></div>' : ''}`);
+  $('tx-cancel').onclick = () => modal('');
+  if ($('tx-clear')) $('tx-clear').onclick = () => confirmBox('Remove the treatment cycle? 4-week medicines will use their own start date again.', () => call('saveTxCycle', [p.ID, { start: '' }], 'Removed').then(() => { modal(''); render(); }), 'Remove');
+  $('tx-save').onclick = async () => {
+    const start = $('tx-start').value, next = $('tx-next').value, no = $('tx-no').value.trim();
+    if (!start) return toast('Pick the date this cycle started.', true);
+    if (no && !(/^\d+$/.test(no) && no >= 1 && no <= 99)) return toast('The cycle number must be 1 to 99.', true);
+    if (next && next <= start) return toast('The next cycle must start after this one.', true);
+    try { await call('saveTxCycle', [p.ID, { start, no, next, tz: TZ }], 'Saved'); } catch (e) { return; }
+    modal(''); render();
+  };
+}
+
 function tMeds() {
   const w = canWriteP(patient());
   const all = S.meds.filter(m => m.PatientID === V.pid);
@@ -817,12 +1030,14 @@ function tMeds() {
       <div class="mute" style="font-size:14px">${m.Start ? (m.Stop ? `${esc(fd(m.Start))} to ${esc(fd(m.Stop))}` : `Since ${esc(fd(m.Start))}`) : m.Stop ? `Stopped ${esc(fd(m.Stop))}` : ''}${m.Note ? ' · ' + esc(m.Note) : ''}</div>
       ${schedTxt(m) ? `<div class="mute" style="font-size:14px">${esc(schedTxt(m))}${m.Remind ? ` <span class="bell" title="Reminder on">${BELL}<span class="sr">Reminder on</span></span>` : ''}</div>` : ''}</div>
       ${items(m).length ? dots('data-mm', m.ID) : ''}</div>`;
-  $('tab').innerHTML = `${w ? remCard(patient()) : ''}
+  const showTx = txList(patient()).length || all.some(m => m.Repeat === 'cycle');
+  $('tab').innerHTML = `${w ? remCard(patient()) : ''}${showTx ? txCard(patient(), w) : ''}
     <div class="card"><div class="sec-h"><h3>Taking now</h3>${w ? '<button id="m-add">Add medicine</button>' : ''}</div>
       ${now.map(line).join('') || '<p class="mute" style="margin:0">No medicines added.</p>'}</div>
     ${past.length ? `<div class="card"><div class="sec-h"><h3>Stopped</h3></div>${past.map(line).join('')}</div>` : ''}`;
   if ($('m-add')) $('m-add').onclick = () => medForm();
   if (w) bindRem(patient());
+  if ($('tx-edit')) $('tx-edit').onclick = () => txForm(patient());
   bindMenus('data-mm', id => items(all.find(m => m.ID === id)));
 }
 /* ---------- Cycle (period dates) ---------- */
@@ -907,11 +1122,11 @@ function medForm(m) {
     $('m-wdw').style.display = r === 'weekly' ? '' : 'none';
     $('m-mdw').style.display = r === 'monthly' ? '' : 'none';
     $('m-cyw').style.display = r === 'cycle' ? '' : 'none';
-    $('m-sreq').style.display = r === 'cycle' ? '' : 'none';
+    $('m-sreq').style.display = r === 'cycle' && !txBase(patient()) ? '' : 'none';
     if (r === 'cycle') cycDays();
   };
   const cycDays = () => {   // one line of 7 days for each chosen week, in order from the start day
-    const st = $('m-start').value;
+    const st = txBase(patient()) || $('m-start').value;   // follows the person's treatment cycle when there is one
     $('m-cyd').innerHTML = Object.keys(cyc).sort().map(k => {
       const first = st ? addDays(st, (k - 1) * 7) : null, last = st ? addDays(st, (k - 1) * 7 + 6) : null;
       const dm = d => pad(d.getDate()) + '/' + pad(d.getMonth() + 1);
@@ -943,7 +1158,7 @@ function medForm(m) {
     const repeat = $('m-rep').value;
     const times = [...document.querySelectorAll('#m-times input')].map(i => i.value).filter(Boolean);
     const days = repeat === 'weekly' ? [...document.querySelectorAll('[data-wd]:checked')].map(c => Number(c.dataset.wd)) : repeat === 'monthly' ? $('m-md').value : repeat === 'cycle' ? cyc : '';
-    if (repeat === 'cycle' && !$('m-start').value) return toast('Enter the start date.', true);
+    if (repeat === 'cycle' && !$('m-start').value && !txBase(patient())) return toast('Enter the start date.', true);
     if (repeat === 'cycle' && !Object.keys(cyc).length) return toast('Choose the weeks.', true);
     const empty = repeat === 'cycle' && Object.keys(cyc).sort().find(k => !cyc[k].length);
     if (empty) return toast(`Choose at least one day in Week ${empty}.`, true);
@@ -1068,11 +1283,17 @@ function rSettings() {
   const owned = id => S.patients.filter(p => p.Owner === id).length;
   $('app').innerHTML = `
     <div class="shead"><h2>Settings</h2></div>
+    ${S.requests.length ? `<div class="card"><div class="sec-h"><h3>Requests</h3></div>
+      ${S.requests.map(r => `<div class="li">${avatar(r.name, 1)}<div class="grow"><b>${esc(r.name)}</b><div class="mute" style="font-size:14px">${esc(r.email)} · ${esc(fd(String(r.at || '').slice(0, 10)))}</div>
+        ${r.message ? `<div style="font-size:14px">${esc(r.message)}</div>` : ''}</div>
+        <div class="row"><button class="out" data-rj="${esc(r.id)}">Reject</button><button data-ap="${esc(r.id)}">Approve</button></div></div>`).join('')}</div>` : ''}
     <div class="card">
       <div class="sec-h"><h3>Admin panel</h3><button id="u-add">Add editor</button></div>
       ${S.users.map(u => `<div class="li">${avatar(u.name, 1)}
-        <div class="grow"><b>${esc(u.name)}</b>${u.id === S.me.id ? ' <span class="mute">(you)</span>' : ''}<div class="mute" style="font-size:14px">${owned(u.id)} ${owned(u.id) === 1 ? 'person' : 'people'}</div></div>
+        <div class="grow"><b>${esc(u.name)}</b>${u.id === S.me.id ? ' <span class="mute">(you)</span>' : ''}<div class="mute" style="font-size:14px">${esc(u.email || 'No Gmail yet')}</div>
+          <div class="mute" style="font-size:14px">${owned(u.id)} ${owned(u.id) === 1 ? 'person' : 'people'} · ${u.last ? 'Last login ' + esc(fd(String(u.last).slice(0, 10))) : 'Never logged in'}</div></div>
         <span class="tag">${esc(roleName(u.role))}</span>${dots('data-um', u.id)}</div>`).join('')}
+      <label class="tick" style="margin-top:12px"><input type="checkbox" id="s-signup" ${S.signup ? 'checked' : ''}>Show “Create account” on the login box</label>
     </div>
     <div class="card eqb">
       <div class="sec-h"><h3>Backup</h3><button id="b-now" data-save>Back up now</button></div>
@@ -1093,6 +1314,10 @@ function rSettings() {
     </div>`;
   equalBoxes();
   $('u-add').onclick = () => userForm();
+  const appLink = location.protocol === 'https:' ? location.origin + location.pathname : '';
+  document.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => call('approveRequest', [b.dataset.ap, appLink], 'Approved').then(render).catch(() => {}));
+  document.querySelectorAll('[data-rj]').forEach(b => b.onclick = () => confirmBox('Reject this request? A mail will tell them.', () => call('rejectRequest', [b.dataset.rj], 'Rejected').then(render), 'Reject'));
+  $('s-signup').onchange = ev => call('setSignup', [ev.target.checked], ev.target.checked ? 'Create account is on' : 'Create account is off').then(render).catch(() => render());
   bindMenus('data-um', id => {
     const u = S.users.find(x => x.id === id);
     return [['Change name, role or PIN', () => userForm(u)]].concat(u.id === S.me.id ? [] : [['Remove access', () => confirmBox(`Remove ${u.name}? They won’t be able to log in. The people they added will move to you.`, () => call('removeUser', [u.id], 'Access removed').then(render), 'Remove'), true]]);
@@ -1116,7 +1341,7 @@ function userForm(u) {
       <div><label for="u-name">Name *</label><input id="u-name" value="${esc(u.name)}"></div>
       <div><label for="u-role">Role</label><select id="u-role">${['editor', 'admin'].map(r => `<option value="${r}" ${r === (u.role || 'editor') ? 'selected' : ''}>${roleName(r)}</option>`).join('')}</select></div>
       <div><label for="u-pin">${u.id ? 'New PIN (leave empty to keep the old one)' : 'PIN for this person (4–8 digits) *'}</label><input id="u-pin" type="password" inputmode="numeric" autocomplete="new-password"></div>
-      ${me ? '' : `<div><label for="u-mail">Gmail</label><input id="u-mail" type="email" inputmode="email" placeholder="name@gmail.com" value="${esc(u.email)}"></div>`}
+      <div><label for="u-mail">Gmail *</label><input id="u-mail" type="text" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="name@gmail.com" value="${esc(u.email)}"></div>
     </div>
     <div class="row"><button class="out grow" id="u-cancel">Cancel</button><button class="grow" id="u-save" data-save>Save</button></div>`);
   $('u-cancel').onclick = () => modal('');
@@ -1124,14 +1349,15 @@ function userForm(u) {
     const pin = $('u-pin').value.trim();
     if (pin && !/^\d{4,8}$/.test(pin)) return toast('PIN must be 4 to 8 digits.', true);
     if (!u.id && !pin) return toast('Set a PIN for this person.', true);
-    const email = $('u-mail') ? $('u-mail').value.trim() : (u.email || '');
-    if (email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email)) return toast('Check the Gmail address.', true);
+    const email = $('u-mail').value.trim().toLowerCase(), role = $('u-role').value;
+    if (!email) return toast('Enter the Gmail.', true);
+    if (role === 'admin' ? !(isGmail(email) || isUsername(email)) : !isGmail(email)) return toast('Check the Gmail address.', true);
     const link = location.protocol === 'https:' ? location.origin + location.pathname : '';
     let d;
-    try { d = await call('saveUser', [{ id: u.id, name: $('u-name').value, role: $('u-role').value, pin, email, link }], email && pin && !me ? 'Saved. PIN sent to ' + email : 'Saved'); }
+    try { d = await call('saveUser', [{ id: u.id, name: $('u-name').value, role, pin, email, link }], isGmail(email) && pin && !me ? 'Saved. PIN sent to ' + email : 'Saved'); }
     catch (e) { return; }
     if (d && d.mailError) toast('Saved, but the mail could not be sent. Tell the PIN yourself.', true);
-    if (me && pin) { PIN = pin; if (store.get('ht_pin')) store.set('ht_pin', pin); } // from now on use the new PIN
+    if (me && (pin || email !== myLogin())) { PIN = email + '\n' + (pin || String(PIN).split('\n')[1]); if (store.get('ht_pin')) store.set('ht_pin', PIN); } // from now on use the new login
     modal(''); render();
   };
 }
@@ -1201,12 +1427,16 @@ async function readImport(file) {
 /* ================= demo backend (preview only; the real app uses Code.gs) ================= */
 const Demo = (() => {
   const D = { patients: [], templates: [], entries: [], meds: [], cycles: [], photos: {},
-    users: [{ ID: 'U1', Name: 'Admin', Role: 'admin' }, { ID: 'U2', Name: 'Rina', Role: 'editor' }] };
+    users: [{ ID: 'U1', Name: 'Admin', Role: 'admin', Email: 'fcboss', LastLogin: daysAgo(0) }, { ID: 'U2', Name: 'Rina', Role: 'editor', Email: 'rina@gmail.com', LastLogin: daysAgo(3) },
+      { ID: 'U3', Name: 'Kamal', Role: 'editor', Email: 'kamal@gmail.com', LastLogin: '' }],
+    requests: [{ id: 'R1', name: 'Joy', email: 'joy@gmail.com', message: 'I am Fahim’s brother', at: daysAgo(1) }], signup: true };
   const fail = m => { throw new Error(m); };
   const stamp = () => today() + ' ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
-  const meRow = () => ({ admin: D.users[0], editor: D.users[1] })[api.role] || null;
-  const canSee = (me, p) => p.Visibility === 'public' || (!!me && (me.Role === 'admin' || p.Owner === me.ID));
-  const canWrite = (me, p) => !!me && (me.Role === 'admin' || p.Owner === me.ID);
+  const meRow = () => (api.uid && D.users.find(u => u.ID === api.uid)) || ({ admin: D.users[0], editor: D.users[1] })[api.role] || null;
+  const shared = p => p.Shared || [];
+  const canWrite = (me, p) => !!me && !!p && (me.Role === 'admin' || p.Owner === me.ID || shared(p).includes(me.ID));
+  const canSee = (me, p) => p.Visibility === 'public' || canWrite(me, p);
+  const isOwner = (me, p) => !!me && !!p && (me.Role === 'admin' || p.Owner === me.ID);
   const liveRows = k => D[k].filter(r => !r.DelID);
   const need = () => { const me = meRow(); if (!me) fail('PIN: Log in first.'); return me; };
   const admin = () => { const me = need(); if (me.Role !== 'admin') fail('You don’t have permission to do this.'); return me; };
@@ -1218,8 +1448,10 @@ const Demo = (() => {
     ['Vitals', 'BP Systolic', 'mmHg', 90, 130]]
     .forEach(s => D.templates.push({ Report: s[0], Parameter: s[1], Unit: s[2], Low: s[3], High: s[4] }));
   D.patients.push({ ID: 'P1', Name: 'Karim Ahmed', Age: 62, Sex: 'Male', Phone: '01700000000', Notes: '', Owner: 'U1', Visibility: 'public', Height: 168, Blood: 'B+', Allergy: 'Penicillin',
-    Doctor: 'Dr. Rahman', DoctorPhone: '01711000000', Contact: 'Fahim (son)', ContactPhone: '01812000000', Remind: JSON.stringify([{ to: 'fahim@gmail.com', call: 'আব্বু' }]) });
+    Doctor: 'Dr. Rahman', DoctorPhone: '01711000000', Contact: 'Fahim (son)', ContactPhone: '01812000000', Remind: JSON.stringify([{ to: 'fahim@gmail.com', call: 'আব্বু' }]),
+    TxStarts: daysAgo(58) + ':2,' + daysAgo(26) });
   D.patients.push({ ID: 'P2', Name: 'Nasrin Akter', Age: 54, Sex: 'Female', Phone: '01800000000', Notes: '', Owner: 'U2', Visibility: 'private' });
+  D.patients[1].Shared = ['U3'];   // Rina shared Nasrin with Kamal
   D.patients.push({ ID: 'P3', Name: 'Rahim Uddin', Age: 35, Sex: 'Male', Phone: '01900000000', Notes: '', Owner: 'U2', Visibility: 'public' });
   let seq = 0;
   const add = (pid, d, rep, vals, note, by) => { const p = D.patients.find(x => x.ID === pid), id = 'E' + (++seq); Object.keys(vals).forEach(k => { const t = D.templates.find(x => x.Report === rep && x.Parameter === k); D.entries.push({ EntryID: id, PatientID: pid, Patient: p.Name, Date: d, Report: rep, Parameter: k, Value: vals[k], Unit: t ? t.Unit : '', Note: note || '', Photo: '', SavedBy: by }); }); };
@@ -1232,6 +1464,7 @@ const Demo = (() => {
   [86, 58, 30, 2].forEach((ago, i) => D.cycles.push({ ID: 'C' + i, PatientID: 'P2', Patient: 'Nasrin Akter', Start: daysAgo(ago), End: daysAgo(ago - 4), Note: '' }));
   [30, 5].forEach((ago, i) => add('P3', daysAgo(ago), 'Vitals', { Weight: [82, 80.5][i], 'BP Systolic': [142, 133][i] }, '', 'Rina'));
   D.meds.push({ ID: 'M1', PatientID: 'P1', Patient: 'Karim Ahmed', Medicine: 'Folic acid', Dose: '5 mg', Start: daysAgo(36), Stop: '', Note: '', Repeat: 'daily', Days: '', Times: '08:00', Remind: 'yes' });
+  D.meds.push({ ID: 'M3', PatientID: 'P1', Patient: 'Karim Ahmed', Medicine: 'Mercaptopurine', Dose: '50 mg', Start: daysAgo(58), Stop: '', Note: '', Repeat: 'cycle', Days: '1=0123456;2=0123456;3=0123456', Times: '21:00', Remind: 'yes' });
   D.meds.push({ ID: 'M2', PatientID: 'P1', Patient: 'Karim Ahmed', Medicine: 'Iron syrup', Dose: '10 ml, twice a day', Start: daysAgo(60), Stop: daysAgo(20), Note: '' });
   const all = () => {
     const me = meRow();
@@ -1244,7 +1477,10 @@ const Demo = (() => {
       meds: liveRows('meds').filter(r => see.has(r.PatientID)),
       cycles: me ? liveRows('cycles').filter(c => canWrite(me, D.patients.find(p => p.ID === c.PatientID))) : []
     };
-    if (me) out.patients = out.patients.map(p => canWrite(me, p) ? p : Object.assign({}, p, { Remind: '' }));
+    if (me) out.patients = out.patients.map(p => Object.assign({}, p, canWrite(me, p) ? {} : { Remind: '' }, {
+      SharedMe: p.Owner !== me.ID && me.Role !== 'admin' && shared(p).includes(me.ID),
+      Shares: isOwner(me, p) ? shared(p).map(id => D.users.find(u => u.ID === id)).filter(Boolean).map(u => ({ id: u.ID, name: u.Name, email: u.Email })) : [], Shared: undefined }));
+    out.signup = D.signup;
     if (me) { out.owners = {}; D.users.forEach(u => out.owners[u.ID] = u.Name); }
     if (me && me.Role === 'admin') {
       const t = {};
@@ -1252,7 +1488,7 @@ const Demo = (() => {
       D.entries.filter(r => r.DelID).forEach(r => t[r.DelID] = t[r.DelID] || { id: r.DelID, type: 'Report', label: `${r.Report} · ${r.Date} · ${r.Patient}`, at: r.DeletedAt, by: r.DeletedBy });
       D.meds.filter(r => r.DelID).forEach(r => t[r.DelID] = t[r.DelID] || { id: r.DelID, type: 'Medicine', label: `${r.Medicine} · ${r.Patient}`, at: r.DeletedAt, by: r.DeletedBy });
       D.cycles.filter(r => r.DelID).forEach(r => t[r.DelID] = t[r.DelID] || { id: r.DelID, type: 'Period', label: `Period · ${r.Start} · ${r.Patient}`, at: r.DeletedAt, by: r.DeletedBy });
-      out.trash = Object.values(t); out.users = D.users.map(u => ({ id: u.ID, name: u.Name, role: u.Role, email: u.Email || '' })); out.backup = { last: D.backup || '' };
+      out.trash = Object.values(t); out.users = D.users.map(u => ({ id: u.ID, name: u.Name, role: u.Role, email: u.Email || '', last: u.LastLogin || '' })); out.requests = D.requests; out.backup = { last: D.backup || '' };
     }
     return out;
   };
@@ -1265,7 +1501,7 @@ const Demo = (() => {
       const em = { Height: Number(p.height) || '', Blood: p.blood || '', Allergy: p.allergy || '', Doctor: p.doctor || '', DoctorPhone: p.doctorPhone || '', Contact: p.contact || '', ContactPhone: p.contactPhone || '' };
       if (p.id) {
         const cur = wp(me, p.id);
-        Object.assign(cur, em, { Name: name, Age: p.age, Sex: p.sex, Phone: p.phone, Notes: p.notes, Visibility: vis, Owner: me.Role === 'admin' && p.owner ? p.owner : cur.Owner });
+        Object.assign(cur, em, { Name: name, Age: p.age, Sex: p.sex, Phone: p.phone, Notes: p.notes }, isOwner(me, cur) ? { Visibility: vis, Owner: me.Role === 'admin' && p.owner ? p.owner : cur.Owner } : {});
         D.entries.concat(D.meds).forEach(r => { if (r.PatientID === p.id) r.Patient = name; });
       } else D.patients.push(Object.assign({ ID: 'P' + Date.now(), Name: name, Age: p.age, Sex: p.sex, Phone: p.phone, Notes: p.notes, Owner: me.ID, Visibility: vis }, em));
       return all();
@@ -1284,8 +1520,39 @@ const Demo = (() => {
       return all();
     },
     deleteCycle(_, id) { const me = need(), c = liveRows('cycles').find(x => x.ID === id); wp(me, c.PatientID); mark('cycles', r => r.ID === id, 'D' + Date.now(), me.Name); return all(); },
-    setVisibility(_, id, v) { wp(need(), id).Visibility = v; return all(); },
-    deletePatient(_, id) { const me = need(); wp(me, id); const del = 'D' + Date.now(); mark('patients', r => r.ID === id, del, me.Name); mark('entries', r => r.PatientID === id, del, me.Name); mark('meds', r => r.PatientID === id, del, me.Name); mark('cycles', r => r.PatientID === id, del, me.Name); return all(); },
+    setVisibility(_, id, v) { const me = need(), p = wp(me, id); if (!isOwner(me, p)) fail('Only the person who added them, or the admin, can do this.'); p.Visibility = v; return all(); },
+    login(cred) {
+      const login = String(cred).split('\n')[0], u = D.users.find(x => x.Email === login);
+      if (!u) fail('PIN: Wrong Gmail or PIN.');
+      api.uid = u.ID; api.role = u.Role; u.LastLogin = today(); return all();
+    },
+    changeMyPin() { need(); return all(); },
+    requestAccess(r) {
+      if (!D.signup) fail('Create account is turned off. Ask the admin.');
+      if (D.users.some(u => u.Email === r.email)) fail('This Gmail already has an account. Use Forgot PIN? if you can’t log in.');
+      if (D.requests.some(u => u.email === r.email)) fail('A request with this Gmail is already waiting for the admin.');
+      D.requests.push({ id: 'R' + Date.now(), name: r.name, email: r.email, message: r.message, at: today() }); return { ok: true };
+    },
+    approveRequest(_, id) { admin(); const r = D.requests.find(x => x.id === id); D.requests = D.requests.filter(x => x.id !== id); D.users.push({ ID: 'U' + Date.now(), Name: r.name, Role: 'editor', Email: r.email, LastLogin: '' }); return all(); },
+    rejectRequest(_, id) { admin(); D.requests = D.requests.filter(x => x.id !== id); return all(); },
+    setSignup(_, on) { admin(); D.signup = !!on; return all(); },
+    sendCode() { return { ok: true, demoCode: '123456' }; },
+    resetPin(email, code) { if (code !== '123456') fail('Wrong code.'); return { ok: true }; },
+    shareAdd(_, pid, email) {
+      const me = need(), p = wp(me, pid); if (!isOwner(me, p)) fail('Only the person who added them, or the admin, can share.');
+      const u = D.users.find(x => x.Email === email && x.Role === 'editor'); if (!u) fail('No editor with this Gmail.');
+      if (u.ID === p.Owner) fail('This editor added this person, so they can already change it.');
+      p.Shared = [...new Set(shared(p).concat(u.ID))]; return all();
+    },
+    shareRemove(_, pid, uid) { const me = need(), p = wp(me, pid); if (!isOwner(me, p)) fail('Only the person who added them, or the admin, can share.'); p.Shared = shared(p).filter(x => x !== uid); return all(); },
+    saveTxCycle(_, pid, c) {
+      const p = wp(need(), pid);
+      if (!c.start) { p.TxStarts = ''; return all(); }
+      const keep = txList(p).filter(x => x.d < c.start);
+      p.TxStarts = keep.concat([{ d: c.start, no: Number(c.no) || 0 }], c.next ? [{ d: c.next, no: 0 }] : []).map(x => x.d + (x.no ? ':' + x.no : '')).join(',');
+      return all();
+    },
+    deletePatient(_, id) { const me = need(); if (!isOwner(me, wp(me, id))) fail('Only the person who added them, or the admin, can delete them.'); const del = 'D' + Date.now(); mark('patients', r => r.ID === id, del, me.Name); mark('entries', r => r.PatientID === id, del, me.Name); mark('meds', r => r.PatientID === id, del, me.Name); mark('cycles', r => r.PatientID === id, del, me.Name); return all(); },
     saveTemplate(_, t) {
       need(); const name = String(t.name || '').trim(); if (!name) fail('Group name is required.'); if (!t.params.length) fail('Add at least one test.');
       const old = t.oldName || name; if (old !== name && D.templates.some(r => r.Report === name)) fail('A test group with this name already exists.');
@@ -1335,7 +1602,7 @@ const Demo = (() => {
     saveUser(_, u) {
       admin(); if (!String(u.name || '').trim()) fail('Enter a name.');
       if (u.id) { const x = D.users.find(q => q.ID === u.id); if (x.Role === 'admin' && u.role !== 'admin' && D.users.filter(q => q.Role === 'admin').length < 2) fail('There must be at least one admin.'); x.Name = u.name.trim(); x.Role = u.role; x.Email = u.email || ''; }
-      else D.users.push({ ID: 'U' + Date.now(), Name: u.name.trim(), Role: u.role, Email: u.email || '' });
+      else { if (D.users.some(q => q.Email === u.email)) fail('This Gmail is already used by another member.'); D.users.push({ ID: 'U' + Date.now(), Name: u.name.trim(), Role: u.role, Email: u.email || '' }); }
       return all();
     },
     removeUser(_, id) { const me = admin(); if (id === me.ID) fail('You can’t remove yourself.'); D.patients.forEach(p => { if (p.Owner === id) p.Owner = me.ID; }); D.users = D.users.filter(u => u.ID !== id); return all(); },
@@ -1367,7 +1634,7 @@ $('auth').onclick = () => leave(() => loggedIn() ? logout() : loginBox());
 let resizeT; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (V.screen === 'patient' && V.tab === 'graph') render(); if (V.screen === 'settings') equalBoxes(); }, 250); });
 if (!live) {
   $('demo').style.display = 'block'; document.body.classList.add('demo');
-  document.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => leave(() => { Demo.role = b.dataset.demo; api('getAll').then(d => { take(d); V.edit = null; render(); }); }));
+  document.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => leave(() => { Demo.role = b.dataset.demo; Demo.uid = null; api('getAll').then(d => { take(d); V.edit = null; render(); }); }));
   api('getAll').then(d => { take(d); render(); });
 } else {
   PIN = store.get('ht_pin');
