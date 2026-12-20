@@ -180,6 +180,8 @@ table.vt td:nth-child(1){width:35%;overflow-wrap:normal}table.vt td:nth-child(2)
 .dwrap{position:relative;display:block}
 .dwrap input{color:transparent;-webkit-text-fill-color:transparent}
 .dwrap input:focus{color:transparent}
+.dwrap input::-webkit-datetime-edit{opacity:0}
+.dwrap input::-webkit-datetime-edit-day-field:focus,.dwrap input::-webkit-datetime-edit-month-field:focus,.dwrap input::-webkit-datetime-edit-year-field:focus{background:transparent;color:transparent}
 .dtext{position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ink);font-size:16px}
 .dwrap input:disabled + .dtext{color:var(--mute)}
 /* the logo's heartbeat line */
@@ -1366,7 +1368,7 @@ function medForm(m, newDose) {
   m = m || {};
   const rep = m.Repeat || '', wd = m.Repeat === 'weekly' ? listOf(m.Days).map(Number) : [];
   const cyc = m.Repeat === 'cycle' ? cycOf(m.Days) : {};
-  const timeRow = v => `<div class="ttrow" data-trow><input type="time" aria-label="Time" value="${esc(v || '')}"><button class="out" data-rm aria-label="Remove time">✕</button></div>`;
+  const timeRow = v => `<div class="slot" data-trow><label class="tick"><input type="checkbox" checked data-xt>Extra</label><input type="time" aria-label="Extra time" value="${esc(v || '')}"></div>`;
   const st = slotTimes(listOf(m.Times));
   const slotRow = (x, i) => `<div class="slot"><label class="tick"><input type="checkbox" data-slot="${i}" ${x.on ? 'checked' : ''}>${x.name}</label><input type="time" data-st="${i}" aria-label="${x.name} time" value="${esc(x.time)}"></div>`;
   modal(`<h3>${newDose ? 'Change dose' : m.ID ? 'Edit medicine' : 'Add medicine'}</h3>
@@ -1382,7 +1384,7 @@ function medForm(m, newDose) {
         <div id="m-wdw"><label>Days</label><div class="checks wd">${WD.map((d, i) => `<label class="chip ${wd.includes(i) ? 'on' : ''}"><input type="checkbox" data-wd="${i}" ${wd.includes(i) ? 'checked' : ''}>${d}</label>`).join('')}</div></div>
         <div id="m-cyw"><label>Weeks</label><div class="checks wd wk">${[1, 2, 3, 4].map(k => `<label class="chip ${cyc[k] ? 'on' : ''}"><input type="checkbox" data-wk="${k}" ${cyc[k] ? 'checked' : ''}>Week ${k}</label>`).join('')}</div>
           <div id="m-cyd"></div></div>
-        <div id="m-evw"><label for="m-ev">Every how many days *</label><input id="m-ev" inputmode="numeric" value="${esc(m.Repeat === 'every' ? m.Days : '2')}"></div>
+        <div id="m-evw"><label for="m-ev">Every how many days *</label><select id="m-ev">${(() => { const cur = m.Repeat === 'every' ? Number(m.Days) : 2; const n = Array.from({ length: 29 }, (_, i) => i + 2); if (!n.includes(cur)) n.push(cur); return n.map(k => `<option value="${k}" ${k === cur ? 'selected' : ''}>${k}</option>`).join(''); })()}</select></div>
         <div id="m-mdw"><label for="m-md">Day of the month</label><select id="m-md">${Array.from({ length: 31 }, (_, i) => `<option ${String(i + 1) === String(m.Repeat === 'monthly' ? m.Days : '') ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></div>
         <div><label>Times</label>${st.slot.map(slotRow).join('')}<div id="m-times">${st.extra.map(timeRow).join('')}</div>
           <button class="tlink sm" id="m-addt">Add time</button></div>
@@ -1415,7 +1417,7 @@ function medForm(m, newDose) {
       cyc[k] = c.checked ? cyc[k].concat(Number(i)).sort() : cyc[k].filter(x => x !== Number(i));
     });
   };
-  const bindRm = () => document.querySelectorAll('#m-times [data-rm]').forEach(b => b.onclick = () => b.closest('[data-trow]').remove());
+  const bindRm = () => document.querySelectorAll('#m-times [data-xt]').forEach(b => b.onchange = () => { if (!b.checked) b.closest('[data-trow]').remove(); });   // untick an extra time to remove it
   document.querySelectorAll('[data-st]').forEach(i => i.addEventListener('change', () => { if (i.value) document.querySelector(`[data-slot="${i.dataset.st}"]`).checked = true; }));
   show(); bindRm();
   $('m-rep').onchange = show;
@@ -1426,14 +1428,14 @@ function medForm(m, newDose) {
     cycDays();
   });
   $('m-start').addEventListener('change', () => { if ($('m-rep').value === 'cycle') cycDays(); });
-  $('m-addt').onclick = () => { $('m-times').insertAdjacentHTML('beforeend', timeRow('')); bindRm(); $('m-times').lastElementChild.querySelector('input').focus(); };
+  $('m-addt').onclick = () => { $('m-times').insertAdjacentHTML('beforeend', timeRow('')); bindRm(); $('m-times').lastElementChild.querySelector('input[type=time]').focus(); };
   $('m-name').focus();
   $('m-cancel').onclick = () => modal('');
   $('m-save').onclick = async () => {
     if (!$('m-name').value.trim()) return toast('Enter the medicine name.', true);
     const repeat = $('m-rep').value;
     const times = [...document.querySelectorAll('[data-slot]:checked')].map(c => document.querySelector(`[data-st="${c.dataset.slot}"]`).value)
-      .concat([...document.querySelectorAll('#m-times input')].map(i => i.value)).filter(Boolean);
+      .concat([...document.querySelectorAll('#m-times input[type=time]')].map(i => i.value)).filter(Boolean);
     if (repeat === 'every' && !(/^\d+$/.test($('m-ev').value.trim()) && +$('m-ev').value >= 2 && +$('m-ev').value <= 60)) return toast('Every how many days? Use a number from 2 to 60.', true);
     if (repeat === 'every' && !$('m-start').value) return toast('Enter the start date.', true);
     if (newDose && !$('m-start').value) return toast('Enter the date the new dose starts.', true);
