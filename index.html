@@ -140,6 +140,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
 .charts canvas{width:100%!important;height:240px!important}
 #modal [data-rm],#modal [data-xrm]{width:auto;padding:0 16px}
 .ttrow{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:6px}
+.slot{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center;margin-bottom:6px}.slot .tick{margin:0}
 .wd{flex-wrap:nowrap;gap:4px}.cwk{margin-top:10px}.wd .chip{position:relative;flex:1 1 0;min-width:0;padding:0;font-size:15px;justify-content:center}.wd .chip input{position:absolute;opacity:0;width:1px;height:1px}
 .bell{color:var(--navy2)}
 .trow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:6px;margin-bottom:6px}
@@ -174,7 +175,7 @@ div.popen:focus-visible{outline:3px solid #0fa99a;outline-offset:-3px}
 /* History: the same columns in every report */
 table.vt{table-layout:fixed}
 table.vt td{overflow-wrap:anywhere;vertical-align:top}
-table.vt td:nth-child(1){width:38%}table.vt td:nth-child(2){width:20%}table.vt td:nth-child(3){width:22%;font-size:14px}table.vt td:nth-child(4){width:20%;font-size:14px;text-align:right}
+table.vt td:nth-child(1){width:35%;overflow-wrap:normal}table.vt td:nth-child(2){width:16%}table.vt td:nth-child(3){width:25%;font-size:14px;overflow-wrap:normal}table.vt td:nth-child(4){width:26%;font-size:14px;text-align:right;white-space:nowrap;overflow-wrap:normal;padding-left:0}
 /* date fields show dd/mm/yyyy; the phone's own calendar still opens */
 .dwrap{position:relative;display:block}
 .dwrap input{color:transparent;-webkit-text-fill-color:transparent}
@@ -899,7 +900,7 @@ function latestOf(pid, test) {   // newest value of a test, e.g. BMI, or any tes
   const rows = S.entries.filter(r => r.PatientID === pid && isNum(r.Value) && (r.Parameter === test || String(r.Report).toLowerCase() === test.toLowerCase()));
   return rows.sort((a, b) => a.Date < b.Date ? 1 : a.Date > b.Date ? -1 : 0)[0];
 }
-const shortDate = d => d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) : '';
+const shortDate = d => d ? fd(String(d).slice(0, 10)) : '';
 function emergencyBits(p) {
   const sugar = latestOf(p.ID, 'Blood sugar'), bmi = latestOf(p.ID, 'BMI');
   return {
@@ -1058,7 +1059,7 @@ function tHist() {
     ${list.map(e => `<div class="card">
       <div class="row"><div class="grow"><b>${esc(e.report)}</b> <span class="mute">· ${esc(fd(e.date))}</span>${fileList(e.photo).length ? ` <button class="tag ftag" data-fv="${esc(e.id)}">📎 ${fileList(e.photo).length}</button>` : ''}</div>
         ${items(e).length ? dots('data-hm', e.id) : ''}</div>
-      ${e.vals.length ? `<table class="vt" style="margin-top:8px"><tbody>${e.vals.map(x => { const f = flag(e.report, x.p, x.v, p, e.date); return `<tr><td>${esc(x.p)}</td><td class="${f ? 'hot' : ''}">${esc(x.v)} ${f}</td><td class="mute">${esc(x.u)}</td><td class="mute">${esc(rangeOf(e.report, x.p, p, e.date))}</td></tr>`; }).join('')}</tbody></table>` : ''}
+      ${e.vals.length ? `<table class="vt" style="margin-top:8px"><tbody>${e.vals.map(x => { const f = flag(e.report, x.p, x.v, p, e.date); return `<tr><td>${esc(x.p)}</td><td class="${f ? 'hot' : ''}">${esc(x.v)} ${f}</td><td class="mute">${esc(x.u)}</td><td class="mute">${esc(rangeOf(e.report, x.p, p, e.date).replace(/ – /, '–'))}</td></tr>`; }).join('')}</tbody></table>` : ''}
       ${e.note ? `<p style="margin:8px 0 0;white-space:pre-wrap">${esc(e.note)}</p>` : ''}
       ${e.by ? `<div class="mute" style="font-size:14px;margin-top:6px">Saved by ${esc(e.by)}</div>` : ''}
     </div>`).join('')}`;
@@ -1209,7 +1210,7 @@ function txBase(p) {   // the start of the current (or last) cycle, for naming t
 const cycTxt = m => { const base = txBase(S.patients.find(p => p.ID === m.PatientID)) || m.Start; const o = cycOf(m.Days); return Object.keys(o).sort().map(k => `Week ${k} (${o[k].length === 7 ? 'all days' : o[k].map(i => base ? WD[addDays(base, i).getDay()] : 'Day ' + (i + 1)).join(', ')})`).join(', '); };
 const schedTxt = m => {
   if (!m.Repeat || !m.Times) return '';
-  const when = m.Repeat === 'daily' ? 'Every day' : m.Repeat === 'weekly' ? '1-week cycle · ' + listOf(m.Days).map(d => WD[d]).join(', ') : m.Repeat === 'cycle' ? '4-week cycle · ' + cycTxt(m) : 'Every month, day ' + m.Days;
+  const when = m.Repeat === 'daily' ? 'Every day' : m.Repeat === 'every' ? (Number(m.Days) === 2 ? 'Every other day' : 'Every ' + m.Days + ' days') : m.Repeat === 'weekly' ? '1-week cycle · ' + listOf(m.Days).map(d => WD[d]).join(', ') : m.Repeat === 'cycle' ? '4-week cycle · ' + cycTxt(m) : 'Every month, day ' + m.Days;
   return when + ' · ' + listOf(m.Times).map(t12).join(', ');
 };
 const medArgs = (m, o) => Object.assign({ id: m.ID, patientId: V.pid, medicine: m.Medicine, dose: m.Dose, start: m.Start, stop: m.Stop, note: m.Note,
@@ -1285,7 +1286,7 @@ function tMeds() {
   const now = all.filter(m => !m.Stop || m.Stop > t).sort((a, b) => String(a.Medicine).localeCompare(String(b.Medicine)));
   const past = all.filter(m => m.Stop && m.Stop <= t).sort((a, b) => a.Stop < b.Stop ? 1 : -1);
   const items = m => !w ? [] : [['Edit', () => medForm(m)]].concat(
-    !m.Stop || m.Stop > t ? [['Stopped today', () => call('saveMed', [medArgs(m, { stop: t })], 'Marked as stopped').then(render)]] : [],
+    !m.Stop || m.Stop > t ? [['Change dose', () => medForm(m, true)], ['Stopped today', () => call('saveMed', [medArgs(m, { stop: t })], 'Marked as stopped').then(render)]] : [],
     [['Delete', () => confirmBox(`Move ${m.Medicine} to the Trash?`, () => call('deleteMed', [m.ID], 'Moved to Trash').then(render), 'Move to Trash'), true]]);
   const line = m => `<div class="li"><div class="grow"><b>${esc(m.Medicine)}</b>${m.Dose ? ` <span class="mute">· ${esc(m.Dose)}</span>` : ''}
       <div class="mute" style="font-size:14px">${m.Start ? (m.Stop ? `${esc(fd(m.Start))} to ${esc(fd(m.Stop))}` : `Since ${esc(fd(m.Start))}`) : m.Stop ? `Stopped ${esc(fd(m.Stop))}` : ''}${m.Note ? ' · ' + esc(m.Note) : ''}</div>
@@ -1351,27 +1352,40 @@ function cycleForm(c) {
   };
 }
 
-function medForm(m) {
+// three times of day with a tick each; times already set go to the nearest one, any more stay as extra times
+const SLOTS = [['Morning', '08:00'], ['Afternoon', '14:00'], ['Night', '20:00']];
+function slotTimes(list) {
+  const slot = SLOTS.map(x => ({ name: x[0], time: x[1], on: false })), extra = [];
+  list.forEach(t => {
+    const h = Number(String(t).slice(0, 2)), i = h < 12 ? 0 : h < 17 ? 1 : 2;
+    if (slot[i].on) extra.push(t); else Object.assign(slot[i], { time: t, on: true });
+  });
+  return { slot, extra };
+}
+function medForm(m, newDose) {
   m = m || {};
   const rep = m.Repeat || '', wd = m.Repeat === 'weekly' ? listOf(m.Days).map(Number) : [];
   const cyc = m.Repeat === 'cycle' ? cycOf(m.Days) : {};
   const timeRow = v => `<div class="ttrow" data-trow><input type="time" aria-label="Time" value="${esc(v || '')}"><button class="out" data-rm aria-label="Remove time">✕</button></div>`;
-  modal(`<h3>${m.ID ? 'Edit medicine' : 'Add medicine'}</h3>
+  const st = slotTimes(listOf(m.Times));
+  const slotRow = (x, i) => `<div class="slot"><label class="tick"><input type="checkbox" data-slot="${i}" ${x.on ? 'checked' : ''}>${x.name}</label><input type="time" data-st="${i}" aria-label="${x.name} time" value="${esc(x.time)}"></div>`;
+  modal(`<h3>${newDose ? 'Change dose' : m.ID ? 'Edit medicine' : 'Add medicine'}</h3>
     <div style="display:grid;gap:10px;margin:14px 0">
       <div><label for="m-name">Medicine name *</label><input id="m-name" value="${esc(m.Medicine)}"></div>
       <div><label for="m-dose">Dose</label><input id="m-dose" placeholder="500 mg, after meals" value="${esc(m.Dose)}"></div>
       <div class="grid2" style="grid-template-columns:1fr 1fr">
-        <div><label for="m-start">Started on<span id="m-sreq"> *</span></label><input id="m-start" type="date" value="${esc(m.Start || (m.ID ? '' : today()))}"></div>
-        <div><label for="m-stop">Stopped on</label><input id="m-stop" type="date" value="${esc(m.Stop)}"></div>
+        <div><label for="m-start">${newDose ? 'New dose from' : 'Started on'}<span id="m-sreq"> *</span></label><input id="m-start" type="date" value="${esc(newDose ? today() : m.Start || (m.ID ? '' : today()))}"></div>
+        <div><label for="m-stop">Stopped on</label><input id="m-stop" type="date" value="${esc(newDose ? '' : m.Stop)}"></div>
       </div>
-      <div><label for="m-rep">Repeat</label><select id="m-rep">${[['', 'Not set'], ['daily', 'Every day'], ['weekly', '1-week cycle'], ['cycle', '4-week cycle'], ['monthly', 'Once a month']].map(o => `<option value="${o[0]}" ${o[0] === rep ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
+      <div><label for="m-rep">Repeat</label><select id="m-rep">${[['', 'Not set'], ['daily', 'Every day'], ['every', 'Every few days'], ['weekly', '1-week cycle'], ['cycle', '4-week cycle'], ['monthly', 'Once a month']].map(o => `<option value="${o[0]}" ${o[0] === rep ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
       <div id="m-sch" style="display:grid;gap:10px">
         <div id="m-wdw"><label>Days</label><div class="checks wd">${WD.map((d, i) => `<label class="chip ${wd.includes(i) ? 'on' : ''}"><input type="checkbox" data-wd="${i}" ${wd.includes(i) ? 'checked' : ''}>${d}</label>`).join('')}</div></div>
         <div id="m-cyw"><label>Weeks</label><div class="checks wd wk">${[1, 2, 3, 4].map(k => `<label class="chip ${cyc[k] ? 'on' : ''}"><input type="checkbox" data-wk="${k}" ${cyc[k] ? 'checked' : ''}>Week ${k}</label>`).join('')}</div>
           <div id="m-cyd"></div></div>
+        <div id="m-evw"><label for="m-ev">Every how many days *</label><input id="m-ev" inputmode="numeric" value="${esc(m.Repeat === 'every' ? m.Days : '2')}"></div>
         <div id="m-mdw"><label for="m-md">Day of the month</label><select id="m-md">${Array.from({ length: 31 }, (_, i) => `<option ${String(i + 1) === String(m.Repeat === 'monthly' ? m.Days : '') ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></div>
-        <div><label>Times</label><div id="m-times">${(listOf(m.Times).length ? listOf(m.Times) : ['']).map(timeRow).join('')}</div>
-          <div class="row"><button class="out" id="m-addt">Add time</button></div></div>
+        <div><label>Times</label>${st.slot.map(slotRow).join('')}<div id="m-times">${st.extra.map(timeRow).join('')}</div>
+          <button class="tlink sm" id="m-addt">Add time</button></div>
         <label class="tick"><input type="checkbox" id="m-rem" ${m.ID ? (m.Remind ? 'checked' : '') : 'checked'}>Send reminder</label>
       </div>
       <div><label for="m-note">Note</label><input id="m-note" value="${esc(m.Note)}"></div>
@@ -1382,15 +1396,17 @@ function medForm(m) {
     $('m-sch').style.display = r ? 'grid' : 'none';
     $('m-wdw').style.display = r === 'weekly' ? '' : 'none';
     $('m-mdw').style.display = r === 'monthly' ? '' : 'none';
+    $('m-evw').style.display = r === 'every' ? '' : 'none';
+    $('m-sreq').style.display = r === 'every' || (r === 'cycle' && !txBase(patient())) ? '' : 'none';
     $('m-cyw').style.display = r === 'cycle' ? '' : 'none';
-    $('m-sreq').style.display = r === 'cycle' && !txBase(patient()) ? '' : 'none';
+    if (newDose) $('m-sreq').style.display = '';
     if (r === 'cycle') cycDays();
   };
   const cycDays = () => {   // one line of 7 days for each chosen week, in order from the start day
     const st = txBase(patient()) || $('m-start').value;   // follows the person's treatment cycle when there is one
     $('m-cyd').innerHTML = Object.keys(cyc).sort().map(k => {
       const first = st ? addDays(st, (k - 1) * 7) : null, last = st ? addDays(st, (k - 1) * 7 + 6) : null;
-      const dm = d => pad(d.getDate()) + '/' + pad(d.getMonth() + 1);
+      const dm = d => fd(ymd(d));
       return `<div class="cwk"><label>Week ${k}${first ? ` · ${dm(first)} – ${dm(last)}` : ''}</label><div class="checks wd">${[0, 1, 2, 3, 4, 5, 6].map(i =>
         `<label class="chip ${cyc[k].includes(i) ? 'on' : ''}"><input type="checkbox" data-cd="${k}:${i}" ${cyc[k].includes(i) ? 'checked' : ''}>${st ? WD[addDays(st, (k - 1) * 7 + i).getDay()] : 'D' + (i + 1)}</label>`).join('')}</div></div>`;
     }).join('');
@@ -1399,9 +1415,8 @@ function medForm(m) {
       cyc[k] = c.checked ? cyc[k].concat(Number(i)).sort() : cyc[k].filter(x => x !== Number(i));
     });
   };
-  const bindRm = () => document.querySelectorAll('#m-times [data-rm]').forEach(b => b.onclick = () => {
-    if (document.querySelectorAll('#m-times [data-trow]').length > 1) b.closest('[data-trow]').remove(); else b.closest('[data-trow]').querySelector('input').value = '';
-  });
+  const bindRm = () => document.querySelectorAll('#m-times [data-rm]').forEach(b => b.onclick = () => b.closest('[data-trow]').remove());
+  document.querySelectorAll('[data-st]').forEach(i => i.addEventListener('change', () => { if (i.value) document.querySelector(`[data-slot="${i.dataset.st}"]`).checked = true; }));
   show(); bindRm();
   $('m-rep').onchange = show;
   document.querySelectorAll('[data-wd]').forEach(c => c.onchange = () => c.closest('.chip').classList.toggle('on', c.checked));
@@ -1417,16 +1432,24 @@ function medForm(m) {
   $('m-save').onclick = async () => {
     if (!$('m-name').value.trim()) return toast('Enter the medicine name.', true);
     const repeat = $('m-rep').value;
-    const times = [...document.querySelectorAll('#m-times input')].map(i => i.value).filter(Boolean);
-    const days = repeat === 'weekly' ? [...document.querySelectorAll('[data-wd]:checked')].map(c => Number(c.dataset.wd)) : repeat === 'monthly' ? $('m-md').value : repeat === 'cycle' ? cyc : '';
+    const times = [...document.querySelectorAll('[data-slot]:checked')].map(c => document.querySelector(`[data-st="${c.dataset.slot}"]`).value)
+      .concat([...document.querySelectorAll('#m-times input')].map(i => i.value)).filter(Boolean);
+    if (repeat === 'every' && !(/^\d+$/.test($('m-ev').value.trim()) && +$('m-ev').value >= 2 && +$('m-ev').value <= 60)) return toast('Every how many days? Use a number from 2 to 60.', true);
+    if (repeat === 'every' && !$('m-start').value) return toast('Enter the start date.', true);
+    if (newDose && !$('m-start').value) return toast('Enter the date the new dose starts.', true);
+    if (newDose && m.Start && $('m-start').value <= m.Start) return toast(`The new dose must start after ${fd(m.Start)}.`, true);
+    const days = repeat === 'every' ? $('m-ev').value.trim() : repeat === 'weekly' ? [...document.querySelectorAll('[data-wd]:checked')].map(c => Number(c.dataset.wd)) : repeat === 'monthly' ? $('m-md').value : repeat === 'cycle' ? cyc : '';
     if (repeat === 'cycle' && !$('m-start').value && !txBase(patient())) return toast('Enter the start date.', true);
     if (repeat === 'cycle' && !Object.keys(cyc).length) return toast('Choose the weeks.', true);
     const empty = repeat === 'cycle' && Object.keys(cyc).sort().find(k => !cyc[k].length);
     if (empty) return toast(`Choose at least one day in Week ${empty}.`, true);
+    if (repeat && $('m-rem').checked && !times.length) return toast('Tick at least one time for the reminder.', true);
     const remind = !!repeat && times.length > 0 && $('m-rem').checked;
     if (repeat === 'weekly' && !days.length) return toast('Choose the days.', true);
-    await call('saveMed', [{ id: m.ID, patientId: V.pid, medicine: $('m-name').value, dose: $('m-dose').value, start: $('m-start').value, stop: $('m-stop').value, note: $('m-note').value,
-      repeat, days, times: repeat ? times : [], remind, tz: TZ }], remind && !rems(patient()).length ? 'Saved. Add a Gmail in Reminders to get mails.' : 'Medicine saved');
+    const args = { id: newDose ? '' : m.ID, patientId: V.pid, medicine: $('m-name').value, dose: $('m-dose').value, start: $('m-start').value, stop: $('m-stop').value, note: $('m-note').value,
+      repeat, days, times: repeat ? times : [], remind, tz: TZ };
+    const msg = remind && !rems(patient()).length ? 'Saved. Add a Gmail in Reminders to get mails.' : newDose ? 'New dose saved' : 'Medicine saved';
+    await (newDose ? call('changeDose', [m.ID, args], msg) : call('saveMed', [args], msg));
     modal(''); render();
   };
 }
@@ -1882,9 +1905,9 @@ const Demo = (() => {
     getFile(_, id) { if (!D.photos[id]) fail('File not found.'); return D.photos[id]; },
     saveMed(_, m) {
       const me = need(), p = wp(me, m.patientId); if (!String(m.medicine || '').trim()) fail('Enter the medicine name.');
-      const rep = ['daily', 'weekly', 'monthly', 'cycle'].includes(m.repeat) ? m.repeat : '';
+      const rep = ['daily', 'every', 'weekly', 'monthly', 'cycle'].includes(m.repeat) ? m.repeat : '';
       const times = (m.times || []).filter(t => /^\d\d:\d\d$/.test(t)).filter((t, i, a) => a.indexOf(t) === i).sort();
-      const days = rep === 'weekly' ? (m.days || []).map(Number).sort().join(',') : rep === 'monthly' ? String(m.days) : rep === 'cycle' ? Object.keys(m.days || {}).sort().filter(k => m.days[k].length).map(k => k + '=' + m.days[k].slice().sort().join('')).join(';') : '';
+      const days = rep === 'weekly' ? (m.days || []).map(Number).sort().join(',') : rep === 'monthly' || rep === 'every' ? String(m.days) : rep === 'cycle' ? Object.keys(m.days || {}).sort().filter(k => m.days[k].length).map(k => k + '=' + m.days[k].slice().sort().join('')).join(';') : '';
       if (rep === 'cycle' && !m.start) fail('Enter the start date.');
       if (rep === 'cycle' && !days) fail('Choose the weeks.');
       if (rep === 'weekly' && !days) fail('Choose the days.');
@@ -1893,6 +1916,12 @@ const Demo = (() => {
         Repeat: rep, Days: rep ? days : '', Times: rep ? times.join(',') : '', Remind: m.remind ? 'yes' : '' };
       if (m.id) Object.assign(D.meds.find(x => x.ID === m.id), row); else D.meds.push(Object.assign({ ID: 'M' + Date.now() }, row));
       return all();
+    },
+    changeDose(_, oldId, m) {
+      const cur = liveRows('meds').find(x => x.ID === oldId); if (!cur) fail('This medicine no longer exists.');
+      const d = new Date(m.start + 'T12:00'); d.setDate(d.getDate() - 1); const prev = ymd(d);
+      if (!cur.Stop || cur.Stop > prev) cur.Stop = prev;
+      return this.saveMed(_, Object.assign({}, m, { id: '' }));
     },
     deleteMed(_, id) { const me = need(), m = liveRows('meds').find(x => x.ID === id); wp(me, m.PatientID); mark('meds', r => r.ID === id, 'D' + Date.now(), me.Name); return all(); },
     restoreItem(_, del) {
