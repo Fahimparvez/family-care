@@ -16,6 +16,7 @@
 :root{color-scheme:light;--bw:170px;--grad:linear-gradient(100deg,#0a3a95 0%,#0b63b8 55%,#0e9fb5 100%);--gl:linear-gradient(100deg,#ffffff 0%,#edf4fd 60%,#e7f6f5 100%);--gc:linear-gradient(100deg,#ffffff 0%,#f3f8fe 60%,#eef9f8 100%);--navy:#0a3f9a;--navy2:#0b63b8;--teal:#0e9fb5;--ink:#0d2a5c;--mute:#4d6890;--line:#c7d8ee;--soft:#e1ebfa;--hot:#c8435c;--hotbg:#fbe9ed;--ok:#0b7f87;--okbg:#d9f2f1;--bg:#d3e3f7;--r:14px}
 *{box-sizing:border-box;min-width:0}
 html,body{overflow-anchor:none}
+@media (pointer:fine){html{scrollbar-gutter:stable}}   /* computer: the page keeps its width with or without a scrollbar */
 body{margin:0;background:linear-gradient(100deg,#cbdcf4 0%,#cfe3f3 55%,#cbe8e4 100%) fixed;color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:inherit;font-weight:700;line-height:1.2;margin:0;color:var(--ink)}
 input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;color:var(--ink)}
@@ -678,11 +679,13 @@ function leave(next) {
   if (!V.dirty) return next();
   confirmBox('You have unsaved changes in this report. Leave without saving?', () => { V.dirty = false; V.draft = null; next(); }, 'Leave');
 }
-function go(screen, pid) {
-  if (V.dirty) return leave(() => go(screen, pid));
+function go(screen, pid, tab) {
+  if (V.dirty) return leave(() => go(screen, pid, tab));
   V.screen = screen; if (pid !== undefined) V.pid = pid;
   if (screen === 'patient' && pid !== undefined) {
-    V.tab = canWriteP(S.patients.find(p => p.ID === pid)) ? 'add' : 'hist';
+    // opening a person shows History; Add report when they have no reports yet, or when Add report was pressed
+    const w = canWriteP(S.patients.find(p => p.ID === pid)), has = S.entries.some(e => e.PatientID === pid);
+    V.tab = tab === 'add' && w ? 'add' : has || !w ? 'hist' : 'add';
     Object.assign(V, { edit: null, report: '', sel: {}, hist: '', files: [], keep: null, date: '', draft: null });
   }
   render(true);
@@ -772,7 +775,7 @@ function rHome() {
   if ($('reg')) $('reg').onclick = () => patientForm();
   document.querySelectorAll('[data-pid]').forEach(b => { b.onclick = () => go('patient', b.dataset.pid); b.onkeydown = ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target === b) { ev.preventDefault(); b.onclick(); } }; });
   document.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { go('patient', b.dataset.rp); if (!V.dirty) { V.tab = 'hist'; render(); } });
-  document.querySelectorAll('[data-add]').forEach(b => b.onclick = ev => { ev.stopPropagation(); go('patient', b.dataset.add); });
+  document.querySelectorAll('[data-add]').forEach(b => b.onclick = ev => { ev.stopPropagation(); go('patient', b.dataset.add, 'add'); });
   bindMenus('data-pm', id => personItems(S.patients.find(x => x.ID === id)));
 }
 // the ⋮ menu of a person: on the People list and on the person's own page
@@ -877,7 +880,7 @@ function rPatient() {
   const w = canWriteP(p);
   const cyc = w && p.Sex === 'Female';
   if ((V.tab === 'add' && !w) || (V.tab === 'cyc' && !cyc)) V.tab = 'hist';
-  const tabs = (w ? [['add', V.edit ? 'Edit report' : 'Add report']] : []).concat([['hist', 'History'], ['graph', 'Graphs'], ['meds', 'Medicines']], cyc ? [['cyc', 'Cycle']] : []);
+  const tabs = [['hist', 'History'], ['graph', 'Graphs'], ['meds', 'Medicines']].concat(cyc ? [['cyc', 'Cycle']] : [], w ? [['add', V.edit ? 'Edit report' : 'Add report']] : []);
   $('app').innerHTML = `
     <button class="out" id="back">← All people</button>
     <div class="row" style="margin-top:16px">
