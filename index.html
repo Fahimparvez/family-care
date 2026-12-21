@@ -341,6 +341,7 @@ function ageAt(pt, date) {
   return isNum(pt.Age) ? Number(pt.Age) : null;
 }
 // the normal range for this person: one that fits both sex and age, then one that fits either, then the general one
+const RATIO = 'T.Cholesterol-HDL Ratio';   // worked out from cholesterol and HDL, as Code.gs does
 const FIXED = { 'Cycle|Cycle length': [21, 35], 'Cycle|Period length': [2, 7] };   // days; the period graphs have no test group
 function range(report, param, pt, date) {
   const fx = FIXED[report + '|' + param]; if (fx) return { low: fx[0], high: fx[1] };
@@ -983,10 +984,12 @@ function tAdd() {
   const multi = V.reps.length > 1;
   const groupHtml = (g, gi) => {
     const params = paramsOf(g), autoBmi = x => x.Parameter === 'BMI' && params.some(y => y.Parameter === 'Weight');
+    const autoRatio = x => x.Parameter === RATIO && params.some(y => y.Parameter === 'S. Cholesterol') && params.some(y => y.Parameter === 'HDL');
     return `${multi ? `<h4 class="ghead">${esc(g)}</h4>` : ''}<div class="pform">${params.map((x, j) => {
       const rt = rangeOf(g, x.Parameter, P, dt), i = gi ? gi + '_' + j : j;   // the first group keeps a-v0, a-v1 …
       return `<div><label for="a-v${i}">${esc(x.Parameter)} ${x.Unit ? '(' + esc(x.Unit) + ')' : ''}</label>
-        ${autoBmi(x) ? `<input id="a-v${i}" disabled placeholder="${hasH ? 'Calculated from weight and height' : 'Add height in Edit details'}" value="${esc(old[x.Parameter])}">`
+        ${autoRatio(x) ? `<input id="a-v${i}" disabled placeholder="Calculated from cholesterol and HDL" value="${esc(old[x.Parameter])}">`
+          : autoBmi(x) ? `<input id="a-v${i}" disabled placeholder="${hasH ? 'Calculated from weight and height' : 'Add height in Edit details'}" value="${esc(old[x.Parameter])}">`
           : `<input id="a-v${i}" data-g="${esc(g)}" data-p="${esc(x.Parameter)}" data-u="${esc(x.Unit)}" inputmode="decimal" value="${esc(old[x.Parameter])}">`}
         <div class="mute" style="font-size:14px">${esc(rt ? 'Normal: ' + rt : 'Normal range not set')}</div></div>`;
     }).join('')}</div>`;
@@ -1955,9 +1958,11 @@ const Demo = (() => {
     },
     saveEntry(_, e) {
       const me = need(), p = wp(me, e.patientId);
-      let vals = e.values.filter(v => isNum(v.value) && v.parameter !== 'BMI'); const note = String(e.note || '').trim();
+      let vals = e.values.filter(v => isNum(v.value) && v.parameter !== 'BMI' && v.parameter !== RATIO); const note = String(e.note || '').trim();
       const bt = D.templates.find(t => t.Report === e.report && t.Parameter === 'BMI'), wv = vals.find(v => v.parameter === 'Weight');
       if (bt && wv && Number(p.Height) > 0) vals = vals.concat([{ parameter: 'BMI', value: Math.round(Number(wv.value) / Math.pow(p.Height / 100, 2) * 10) / 10, unit: bt.Unit }]);
+      const rt = D.templates.find(t => t.Report === e.report && t.Parameter === RATIO), tc = vals.find(v => v.parameter === 'S. Cholesterol'), hd = vals.find(v => v.parameter === 'HDL');
+      if (rt && tc && hd && Number(hd.value) > 0) vals = vals.concat([{ parameter: RATIO, value: Math.round(tc.value / hd.value * 100) / 100, unit: rt.Unit }]);
       const nf = e.files || [];
       if (!vals.length && !note && !nf.length && !(e.entryId && (e.keep || []).length)) fail('Enter at least one value, a note or a file.');
       let kept = [];
