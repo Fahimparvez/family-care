@@ -176,7 +176,8 @@ div.popen:focus-visible{outline:3px solid #0fa99a;outline-offset:-3px}
 /* History: the same columns in every report */
 table.vt{table-layout:fixed}
 table.vt td{overflow-wrap:anywhere;vertical-align:top}
-table.vt td:nth-child(1){width:35%;overflow-wrap:normal}table.vt td:nth-child(2){width:16%}table.vt td:nth-child(3){width:25%;font-size:14px;overflow-wrap:normal}table.vt td:nth-child(4){width:26%;font-size:14px;text-align:right;white-space:nowrap;overflow-wrap:normal;padding-left:0}
+table.vt td:nth-child(1){width:34%;overflow-wrap:normal}table.vt td:nth-child(2){width:36%}table.vt td:nth-child(3){width:30%;font-size:13px;text-align:right;overflow-wrap:normal;padding-left:0}
+table.vt .v{white-space:nowrap}table.vt .u{font-size:13px;color:var(--mute);white-space:nowrap}
 /* date fields show dd/mm/yyyy; the phone's own calendar still opens */
 .dwrap{position:relative;display:block}
 .dwrap .dtyp{padding-right:48px}
@@ -350,7 +351,7 @@ function range(report, param, pt, date) {
       const hasAge = isNum(x.from) || isNum(x.to);
       if (x.sex && x.sex !== pt.Sex) return;
       if (hasAge && (age == null || (isNum(x.from) && age < Number(x.from)) || (isNum(x.to) && age > Number(x.to)))) return;
-      const sc = (x.sex ? 1 : 0) + (hasAge ? 1 : 0);
+      const sc = (x.sex ? 1 : 0) + (hasAge ? 1.5 : 0);   // an age range (a child's) comes before a sex-only one
       if (sc > score) { score = sc; best = x; }
     });
   }
@@ -1085,7 +1086,7 @@ function tHist() {
     ${list.map(e => `<div class="card">
       <div class="row"><div class="grow"><b>${esc(e.report)}</b> <span class="mute">· ${esc(fd(e.date))}</span>${fileList(e.photo).length ? ` <button class="tag ftag" data-fv="${esc(e.id)}">📎 ${fileList(e.photo).length}</button>` : ''}</div>
         ${items(e).length ? dots('data-hm', e.id) : ''}</div>
-      ${e.vals.length ? `<table class="vt" style="margin-top:8px"><tbody>${e.vals.map(x => { const f = flag(e.report, x.p, x.v, p, e.date); return `<tr><td>${esc(x.p)}</td><td class="${f ? 'hot' : ''}">${esc(x.v)} ${f}</td><td class="mute">${esc(x.u)}</td><td class="mute">${esc(rangeOf(e.report, x.p, p, e.date).replace(/ – /, '–'))}</td></tr>`; }).join('')}</tbody></table>` : ''}
+      ${e.vals.length ? `<table class="vt" style="margin-top:8px"><tbody>${e.vals.map(x => { const f = flag(e.report, x.p, x.v, p, e.date); return `<tr><td>${esc(x.p)}</td><td><span class="v${f ? ' hot' : ''}">${esc(x.v)} ${f}</span> <span class="u">${esc(x.u)}</span></td><td class="mute">${esc(rangeOf(e.report, x.p, p, e.date).replace(/ – /, '–\u200b'))}</td></tr>`;   /* breaks after the dash only when too long */ }).join('')}</tbody></table>` : ''}
       ${e.note ? `<p style="margin:8px 0 0;white-space:pre-wrap">${esc(e.note)}</p>` : ''}
       ${e.by ? `<div class="mute" style="font-size:14px;margin-top:6px">Saved by ${esc(e.by)}</div>` : ''}
     </div>`).join('')}`;
