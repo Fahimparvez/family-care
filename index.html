@@ -179,12 +179,10 @@ table.vt td{overflow-wrap:anywhere;vertical-align:top}
 table.vt td:nth-child(1){width:35%;overflow-wrap:normal}table.vt td:nth-child(2){width:16%}table.vt td:nth-child(3){width:25%;font-size:14px;overflow-wrap:normal}table.vt td:nth-child(4){width:26%;font-size:14px;text-align:right;white-space:nowrap;overflow-wrap:normal;padding-left:0}
 /* date fields show dd/mm/yyyy; the phone's own calendar still opens */
 .dwrap{position:relative;display:block}
-.dwrap input{color:transparent;-webkit-text-fill-color:transparent}
-.dwrap input:focus{color:transparent}
-.dwrap input::-webkit-datetime-edit{opacity:0}
-.dwrap input::-webkit-datetime-edit-day-field:focus,.dwrap input::-webkit-datetime-edit-month-field:focus,.dwrap input::-webkit-datetime-edit-year-field:focus{background:transparent;color:transparent}
-.dtext{position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ink);font-size:16px}
-.dwrap input:disabled + .dtext{color:var(--mute)}
+.dwrap .dtyp{padding-right:48px}
+.dwrap .dtyp.bad{border-color:#c8435c;box-shadow:0 0 0 3px rgba(200,67,92,.15)}
+.dwrap input[type=date]{position:absolute;right:1px;top:1px;bottom:1px;width:46px;height:auto;min-height:0;padding:0;margin:0;opacity:0;cursor:pointer;border:0}
+.dwrap .dico{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;pointer-events:none;color:var(--ink)}
 /* the logo's heartbeat line */
 .lg{position:relative;display:inline-flex;flex:none}
 .lg svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -381,18 +379,41 @@ function toast(msg, err) {
   clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', err ? 5000 : 2500);
 }
 let mDirty = false;
-// date fields: the phone's own calendar opens, but the date reads dd/mm/yyyy like the rest of the app
+// date fields: type the date (dd/mm/yyyy, the / come by themselves) or tap the calendar sign for the phone's own calendar
 const valueProp = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+const CAL = '<svg class="dico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 function dateFields(root) {
   (root || document).querySelectorAll('input[type=date]:not([data-dd])').forEach(inp => {
     inp.dataset.dd = '1';
     const w = document.createElement('span'); w.className = 'dwrap';
-    inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
-    const t = document.createElement('span'); t.className = 'dtext'; t.setAttribute('aria-hidden', 'true'); w.appendChild(t);
-    const show = () => { const v = valueProp.get.call(inp); t.textContent = /^\d{4}-\d{2}-\d{2}$/.test(v) ? fd(v) : ''; };
+    inp.parentNode.insertBefore(w, inp);
+    const t = document.createElement('input');
+    t.className = 'dtyp'; t.inputMode = 'numeric'; t.placeholder = 'dd/mm/yyyy'; t.autocomplete = 'off'; t.maxLength = 10;
+    const lab = inp.id && document.querySelector(`label[for="${inp.id}"]`);
+    if (lab) { t.setAttribute('aria-label', lab.textContent.replace('*', '').trim()); lab.htmlFor = ''; lab.onclick = () => t.focus(); }
+    t.disabled = inp.disabled;
+    w.appendChild(t); w.appendChild(inp); w.insertAdjacentHTML('beforeend', CAL);
+    inp.tabIndex = -1; inp.setAttribute('aria-label', 'Open calendar');
+    let typing = false;
+    const show = () => { if (typing) return; const v = valueProp.get.call(inp); t.value = /^\d{4}-\d{2}-\d{2}$/.test(v) ? fd(v) : ''; t.classList.remove('bad'); };
     Object.defineProperty(inp, 'value', { configurable: true, get() { return valueProp.get.call(this); }, set(v) { valueProp.set.call(this, v); show(); } });
     inp.addEventListener('input', show); inp.addEventListener('change', show);
     inp.addEventListener('click', () => { try { inp.showPicker(); } catch (e) {} });
+    const setNative = v => {
+      if (valueProp.get.call(inp) === v) return;
+      valueProp.set.call(inp, v); typing = true;
+      try { inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); } finally { typing = false; }
+    };
+    t.addEventListener('input', () => {
+      const d = t.value.replace(/\D/g, '').slice(0, 8);
+      t.value = d.length > 4 ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
+      if (d.length < 8) { t.classList.remove('bad'); setNative(''); return; }   // a half-typed date counts as no date
+      const iso = d.slice(4) + '-' + d.slice(2, 4) + '-' + d.slice(0, 2), dt = new Date(iso + 'T12:00');
+      const ok = !isNaN(dt) && ymd(dt) === iso && +d.slice(4) >= 1900 && +d.slice(4) <= 2100;
+      t.classList.toggle('bad', !ok);
+      setNative(ok ? iso : '');
+    });
+    t.addEventListener('blur', () => { if (t.value && valueProp.get.call(inp) === '' ) t.classList.add('bad'); else if (!t.classList.contains('bad')) show(); });
     show();
   });
 }
