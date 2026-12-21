@@ -199,6 +199,7 @@ table.vt .v{white-space:nowrap}table.vt .u{font-size:13px;color:var(--mute);whit
 .syncing #sync{display:block}
 @keyframes sync{0%{left:-35%}100%{left:100%}}
 .tlink.sm{font-size:14px;margin:2px 0 8px}
+.ghead{margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line);font-size:17px}
 .xrow{display:grid;grid-template-columns:104px 1fr 1fr auto;gap:6px;align-items:center;margin:0 0 6px 14px}
 .xrow .two{display:flex;align-items:center;gap:4px;min-width:0}.xrow .two input{min-width:0}
 .xrow button{padding:0 14px}
@@ -340,7 +341,9 @@ function ageAt(pt, date) {
   return isNum(pt.Age) ? Number(pt.Age) : null;
 }
 // the normal range for this person: one that fits both sex and age, then one that fits either, then the general one
+const FIXED = { 'Cycle|Cycle length': [21, 35], 'Cycle|Period length': [2, 7] };   // days; the period graphs have no test group
 function range(report, param, pt, date) {
+  const fx = FIXED[report + '|' + param]; if (fx) return { low: fx[0], high: fx[1] };
   const r = S.templates.find(x => x.Report === report && x.Parameter === param);
   if (!r) return { low: null, high: null };
   if (pt === undefined) pt = patient();
@@ -708,7 +711,7 @@ function go(screen, pid, tab) {
     // opening a person shows History; Add report when they have no reports yet, or when Add report was pressed
     const w = canWriteP(S.patients.find(p => p.ID === pid)), has = S.entries.some(e => e.PatientID === pid);
     V.tab = tab === 'add' && w ? 'add' : has || !w ? 'hist' : 'add';
-    Object.assign(V, { edit: null, report: '', sel: {}, hist: '', files: [], keep: null, date: '', draft: null });
+    Object.assign(V, { edit: null, report: '', reps: null, sel: {}, hist: '', files: [], keep: null, date: '', draft: null });
   }
   render(true);
 }
@@ -960,31 +963,42 @@ function copyText(t) {
 function tAdd() {
   const T = templates(), names = Object.keys(T);
   const e = V.edit;
-  if (e) V.report = e.report;
-  if (!V.report) V.report = store.get('fc_group_' + V.pid);   // the group used last time for this person
-  if (!V.report || (!T[V.report] && !e)) V.report = names[0] || '';
-  const autoBmi = x => x.Parameter === 'BMI' && params.some(y => y.Parameter === 'Weight');
-  const hasH = Number((patient() || {}).Height) > 0;
-  const params = T[V.report] || (e ? e.vals.map(x => ({ Parameter: x.p, Unit: x.u, Low: '', High: '' })) : []);
+  // the test groups on this paper: one when editing; otherwise the ones ticked (remembered for this person)
+  if (e) V.reps = [e.report];
+  if (!V.reps) {
+    let last = store.get('fc_group_' + V.pid);
+    try { last = JSON.parse(last); } catch (err) { last = last ? [last] : []; }
+    V.reps = (Array.isArray(last) ? last : [last]).filter(n => T[n]);
+    if (!V.reps.length && names.length) V.reps = [names[0]];
+  }
+  if (!e && V.reps.some(n => !T[n])) V.reps = V.reps.filter(n => T[n]);
+  V.report = V.reps[0] || '';
+  const P = patient(), hasH = Number((P || {}).Height) > 0, dt = V.date || (e ? e.date : today());
+  const paramsOf = g => T[g] || (e ? e.vals.map(x => ({ Parameter: x.p, Unit: x.u, Low: '', High: '' })) : []);
   const old = {}; if (e) e.vals.forEach(x => old[x.p] = x.v);
   const oldFiles = e ? fileList(e.photo) : [];
   if (e && V.keep === null) V.keep = oldFiles.map(x => x.id);
   const kept = oldFiles.filter(x => (V.keep || []).includes(x.id));
   if (!names.length && !e) { $('tab').innerHTML = `<div class="card empty">No tests yet. Add a test group in Tests.</div>`; return; }
+  const multi = V.reps.length > 1;
+  const groupHtml = (g, gi) => {
+    const params = paramsOf(g), autoBmi = x => x.Parameter === 'BMI' && params.some(y => y.Parameter === 'Weight');
+    return `${multi ? `<h4 class="ghead">${esc(g)}</h4>` : ''}<div class="pform">${params.map((x, j) => {
+      const rt = rangeOf(g, x.Parameter, P, dt), i = gi ? gi + '_' + j : j;   // the first group keeps a-v0, a-v1 …
+      return `<div><label for="a-v${i}">${esc(x.Parameter)} ${x.Unit ? '(' + esc(x.Unit) + ')' : ''}</label>
+        ${autoBmi(x) ? `<input id="a-v${i}" disabled placeholder="${hasH ? 'Calculated from weight and height' : 'Add height in Edit details'}" value="${esc(old[x.Parameter])}">`
+          : `<input id="a-v${i}" data-g="${esc(g)}" data-p="${esc(x.Parameter)}" data-u="${esc(x.Unit)}" inputmode="decimal" value="${esc(old[x.Parameter])}">`}
+        <div class="mute" style="font-size:14px">${esc(rt ? 'Normal: ' + rt : 'Normal range not set')}</div></div>`;
+    }).join('')}</div>`;
+  };
   $('tab').innerHTML = `
     <div class="card">
-      <div class="grid2">
-        <div><label for="a-rep">Test group *</label><select id="a-rep" ${e ? 'disabled' : ''}>${(e && !T[e.report] ? [e.report] : names).map(n => `<option ${n === V.report ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
-        <div><label for="a-date">Date *</label><input id="a-date" type="date" value="${esc(V.date || (e ? e.date : today()))}"></div>
-      </div>
-      <div class="pform">${params.map((x, i) => {
-        const rt = rangeOf(V.report, x.Parameter, patient(), V.date || (e ? e.date : today()));
-        const hint = rt ? 'Normal: ' + rt : 'Normal range not set';
-        return `<div><label for="a-v${i}">${esc(x.Parameter)} ${x.Unit ? '(' + esc(x.Unit) + ')' : ''}</label>
-          ${autoBmi(x) ? `<input id="a-v${i}" disabled placeholder="${hasH ? 'Calculated from weight and height' : 'Add height in Edit details'}" value="${esc(old[x.Parameter])}">`
-            : `<input id="a-v${i}" data-p="${esc(x.Parameter)}" data-u="${esc(x.Unit)}" inputmode="decimal" value="${esc(old[x.Parameter])}">`}
-          <div class="mute" style="font-size:14px">${esc(hint)}</div></div>`;
-      }).join('')}</div>
+      ${e ? `<div class="grid2"><div><label>Test group</label><input value="${esc(e.report)}" disabled></div>
+        <div><label for="a-date">Date *</label><input id="a-date" type="date" value="${esc(dt)}"></div></div>`
+      : `<label>Test groups *</label>
+        <div class="checks" style="margin:6px 0 12px">${names.map(n => `<label class="chip ${V.reps.includes(n) ? 'on' : ''}"><input type="checkbox" data-rg="${esc(n)}" ${V.reps.includes(n) ? 'checked' : ''}>${esc(n)}</label>`).join('')}</div>
+        <div style="max-width:320px"><label for="a-date">Date *</label><input id="a-date" type="date" value="${esc(dt)}"></div>`}
+      ${V.reps.length ? V.reps.map(groupHtml).join('') : '<p class="mute" style="margin:14px 0 0">Tick a test group.</p>'}
       <div style="margin-top:12px"><label for="a-note">Note</label><textarea id="a-note" rows="3">${esc(e ? e.note : '')}</textarea></div>
       <div class="photo files">
         <div class="sec-h" style="width:100%;margin:0"><b>Files</b><span class="grow"></span>
@@ -999,13 +1013,18 @@ function tAdd() {
         <button id="a-save" data-save>Save</button>
       </div>
     </div>`;
-  if (V.draft) { $('a-note').value = V.draft.note; V.draft.vals.forEach(([p, v]) => { const i = [...document.querySelectorAll('[data-p]')].find(x => x.dataset.p === p); if (i) i.value = v; }); V.draft = null; }
-  const keepForm = () => { V.date = $('a-date').value; V.draft = { note: $('a-note').value, vals: [...document.querySelectorAll('[data-p]')].map(i => [i.dataset.p, i.value]) }; };
+  const inputs = () => [...document.querySelectorAll('[data-p]')];
+  if (V.draft) { $('a-note').value = V.draft.note; V.draft.vals.forEach(([g, p, v]) => { const i = inputs().find(x => x.dataset.g === g && x.dataset.p === p); if (i) i.value = v; }); V.draft = null; }
+  const keepForm = () => { V.date = $('a-date').value; V.draft = { note: $('a-note').value, vals: inputs().map(i => [i.dataset.g, i.dataset.p, i.value]) }; };
   V.saveDraft = keepForm;
-  $('a-rep').onchange = ev => { V.date = $('a-date').value; V.report = ev.target.value; V.dirty = false; tAdd(); };
-  document.querySelectorAll('#tab input, #tab textarea').forEach(el => el.addEventListener('input', () => { V.dirty = true; }));
-  const check = inp => inp.classList.toggle('bad', !!flag(V.report, inp.dataset.p, inp.value, patient(), $('a-date').value));
-  document.querySelectorAll('[data-p]').forEach(inp => { check(inp); inp.oninput = () => check(inp); });
+  document.querySelectorAll('[data-rg]').forEach(c => c.onchange = () => {
+    keepForm();
+    V.reps = names.filter(n => n === c.dataset.rg ? c.checked : V.reps.includes(n));   // keep the order of the Tests list
+    tAdd();
+  });
+  document.querySelectorAll('#tab input, #tab textarea').forEach(el => { if (!el.dataset.rg) el.addEventListener('input', () => { V.dirty = true; }); });
+  const check = inp => inp.classList.toggle('bad', !!flag(inp.dataset.g, inp.dataset.p, inp.value, P, $('a-date').value));
+  inputs().forEach(inp => { check(inp); inp.oninput = () => check(inp); });
   $('a-file').onchange = async ev => {
     const list = [...ev.target.files]; if (!list.length) return;
     keepForm();
@@ -1022,24 +1041,28 @@ function tAdd() {
   };
   document.querySelectorAll('[data-fk]').forEach(b => b.onclick = () => { keepForm(); V.keep = V.keep.filter(id => id !== b.dataset.fk); V.dirty = true; tAdd(); });
   document.querySelectorAll('[data-fn]').forEach(b => b.onclick = () => { keepForm(); V.files.splice(Number(b.dataset.fn), 1); tAdd(); });
-  if (e) $('a-cancel').onclick = () => { Object.assign(V, { edit: null, files: [], keep: null, date: '', tab: 'hist', dirty: false }); render(); };
+  if (e) $('a-cancel').onclick = () => { Object.assign(V, { edit: null, reps: null, files: [], keep: null, date: '', tab: 'hist', dirty: false }); render(); };
   $('a-save').onclick = async () => {
-    const values = [...document.querySelectorAll('[data-p]')].map(i => ({ parameter: i.dataset.p, unit: i.dataset.u, value: i.value.trim() }));
-    const bad = values.find(v => v.value !== '' && !isNum(v.value));
-    if (bad) return toast(`“${bad.parameter}” must be a number.`, true);
+    if (!V.reps.length) return toast('Tick a test group.', true);
+    const bad = inputs().find(i => i.value.trim() !== '' && !isNum(i.value.trim()));
+    if (bad) return toast(`“${bad.dataset.p}” must be a number.`, true);
     const date = $('a-date').value;
     if (!date) return toast('Pick a date.', true);
+    const list = V.reps.map((g, gi) => ({ entryId: e && e.id, patientId: V.pid, date, report: g,
+      values: inputs().filter(i => i.dataset.g === g).map(i => ({ parameter: i.dataset.p, unit: i.dataset.u, value: i.value.trim() })),
+      note: gi ? '' : $('a-note').value, files: gi ? [] : V.files.map(x => ({ data: x.data, name: x.name })), keep: e ? V.keep : [] }));
     // the same test group on the same day already there? ask once
-    if (S.entries.some(r => r.PatientID === V.pid && r.Report === V.report && r.Date === date && (!e || r.EntryID !== e.id))) {
+    const twice = V.reps.filter(g => S.entries.some(r => r.PatientID === V.pid && r.Report === g && r.Date === date && (!e || r.EntryID !== e.id)));
+    if (twice.length) {
       keepForm();
-      const go = await askYesNo(`A ${V.report} report for ${fd(date)} is already there. Save anyway?`);
-      if (!go) { tAdd(); return; }
+      const ok = await askYesNo(`${twice.join(', ')} for ${fd(date)} ${twice.length > 1 ? 'are' : 'is'} already there. Save anyway?`);
       tAdd();
+      if (!ok) return;
     }
-    await call('saveEntry', [{ entryId: e && e.id, patientId: V.pid, date, report: V.report, values: [...document.querySelectorAll('[data-p]')].map(i => ({ parameter: i.dataset.p, unit: i.dataset.u, value: i.value.trim() })),
-      note: $('a-note').value, files: V.files.map(x => ({ data: x.data, name: x.name })), keep: e ? V.keep : [] }], e ? 'Changes saved' : 'Report saved');
-    store.set('fc_group_' + V.pid, V.report);
-    Object.assign(V, { edit: null, files: [], keep: null, date: '', tab: 'hist', dirty: false }); render();
+    if (list.length === 1) await call('saveEntry', [list[0]], e ? 'Changes saved' : 'Report saved');
+    else await call('saveEntries', [list], 'Reports saved');
+    if (!e) store.set('fc_group_' + V.pid, JSON.stringify(V.reps));
+    Object.assign(V, { edit: null, reps: null, files: [], keep: null, date: '', tab: 'hist', dirty: false }); render();
   };
 }
 // a report's files: "driveId:jpg,driveId:pdf" (an older single id means a photo)
@@ -1114,11 +1137,23 @@ async function viewFiles(e) {
   }
 }
 
+// period graphs, worked out from the dates in Cycle (only people who may edit this person get these dates)
+function cycleRows(pid) {
+  const list = S.cycles.filter(c => c.PatientID === pid && c.Start).sort((a, b) => a.Start < b.Start ? -1 : 1);
+  if (list.length < 2) return [];
+  const out = [];
+  list.forEach((c, i) => {
+    if (i) out.push({ Report: 'Cycle', Parameter: 'Cycle length', Value: dayDiff(list[i - 1].Start, c.Start), Unit: 'days', Date: c.Start });
+    if (c.End && c.End >= c.Start) out.push({ Report: 'Cycle', Parameter: 'Period length', Value: dayDiff(c.Start, c.End) + 1, Unit: 'days', Date: c.Start });
+  });
+  return out;
+}
 function tGraph() {
-  const rows = S.entries.filter(r => r.PatientID === V.pid && r.Parameter !== 'Note only' && isNum(r.Value));
+  const cyc = cycleRows(V.pid);
+  const rows = S.entries.filter(r => r.PatientID === V.pid && r.Parameter !== 'Note only' && isNum(r.Value)).concat(cyc);
   const keys = []; const seen = {};
   rows.forEach(r => { const k = r.Report + '|' + r.Parameter; if (!seen[k]) { seen[k] = 1; keys.push(k); } });
-  keys.sort();
+  keys.sort((a, b) => ((FIXED[a] ? 1 : 0) - (FIXED[b] ? 1 : 0)) || (a < b ? -1 : a > b ? 1 : 0));   // the period graphs come last
   if (!keys.length) { $('tab').innerHTML = `<div class="card empty">No numbers saved yet.</div>`; return; }
   if (!Object.keys(V.sel).length) keys.slice(0, 2).forEach(k => V.sel[k] = true);
   const groups = {}; keys.forEach(k => (groups[k.split('|')[0]] = groups[k.split('|')[0]] || []).push(k));
@@ -1912,6 +1947,12 @@ const Demo = (() => {
       return all();
     },
     deleteTemplate(_, n) { admin(); D.templates = D.templates.filter(r => r.Report !== n); return all(); },
+    saveEntries(_, list) {
+      const todo = list.filter(e => e.values.some(v => v.value !== '') || String(e.note || '').trim() || (e.files || []).length);
+      if (!todo.length) fail('Enter at least one value, a note or a file.');
+      todo.forEach(e => this.saveEntry(_, e));
+      return all();
+    },
     saveEntry(_, e) {
       const me = need(), p = wp(me, e.patientId);
       let vals = e.values.filter(v => isNum(v.value) && v.parameter !== 'BMI'); const note = String(e.note || '').trim();
@@ -1924,7 +1965,7 @@ const Demo = (() => {
       if (kept.length + nf.length > 10) fail('A report can have up to 10 files.');
       const added = nf.map((x, k) => { const id = 'F' + Date.now() + k, t = /^data:application\/pdf/.test(x.data) ? 'pdf' : 'jpg'; D.photos[id] = { data: x.data, name: x.name || 'file', type: t }; return id + ':' + t; });
       const photo = kept.map(x => x.id + ':' + x.t).concat(added).join(',');
-      const id = e.entryId || 'E' + Date.now();
+      const id = e.entryId || 'E' + Date.now() + Math.floor(Math.random() * 1000);
       (vals.length ? vals : [{ parameter: 'Note only', value: '', unit: '' }]).forEach(v => D.entries.push({ EntryID: id, PatientID: p.ID, Patient: p.Name, Date: e.date, Report: e.report, Parameter: v.parameter, Value: v.value === '' ? '' : Number(v.value), Unit: v.unit, Note: note, Photo: photo, SavedBy: me.Name }));
       return all();
     },
