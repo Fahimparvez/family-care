@@ -199,6 +199,7 @@ table.vt .v{white-space:nowrap}table.vt .u{font-size:13px;color:var(--mute);whit
 .syncing #sync{display:block}
 @keyframes sync{0%{left:-35%}100%{left:100%}}
 .tlink.sm{font-size:14px;margin:2px 0 8px}
+@media(max-width:600px){.sec-h.two{flex-wrap:wrap;row-gap:10px}.sec-h.two h3{flex:1 1 100%}}
 .ghead{margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line);font-size:17px}
 .xrow{display:grid;grid-template-columns:104px 1fr 1fr auto;gap:6px;align-items:center;margin:0 0 6px 14px}
 .xrow .two{display:flex;align-items:center;gap:4px;min-width:0}.xrow .two input{min-width:0}
@@ -342,6 +343,7 @@ function ageAt(pt, date) {
 }
 // the normal range for this person: one that fits both sex and age, then one that fits either, then the general one
 const RATIO = 'T.Cholesterol-HDL Ratio';   // worked out from cholesterol and HDL, as Code.gs does
+const AUTO = ['BMI', RATIO, 'ANC'];          // never typed: worked out when saved
 const FIXED = { 'Cycle|Cycle length': [21, 35], 'Cycle|Period length': [2, 7] };   // days; the period graphs have no test group
 function range(report, param, pt, date) {
   const fx = FIXED[report + '|' + param]; if (fx) return { low: fx[0], high: fx[1] };
@@ -985,10 +987,12 @@ function tAdd() {
   const groupHtml = (g, gi) => {
     const params = paramsOf(g), autoBmi = x => x.Parameter === 'BMI' && params.some(y => y.Parameter === 'Weight');
     const autoRatio = x => x.Parameter === RATIO && params.some(y => y.Parameter === 'S. Cholesterol') && params.some(y => y.Parameter === 'HDL');
+    const autoAnc = x => x.Parameter === 'ANC' && params.some(y => y.Parameter === 'Total WBC') && params.some(y => y.Parameter === 'Neutrophils');
     return `${multi ? `<h4 class="ghead">${esc(g)}</h4>` : ''}<div class="pform">${params.map((x, j) => {
       const rt = rangeOf(g, x.Parameter, P, dt), i = gi ? gi + '_' + j : j;   // the first group keeps a-v0, a-v1 …
       return `<div><label for="a-v${i}">${esc(x.Parameter)} ${x.Unit ? '(' + esc(x.Unit) + ')' : ''}</label>
-        ${autoRatio(x) ? `<input id="a-v${i}" disabled placeholder="Calculated from cholesterol and HDL" value="${esc(old[x.Parameter])}">`
+        ${autoAnc(x) ? `<input id="a-v${i}" disabled placeholder="Calculated from WBC and neutrophils" value="${esc(old[x.Parameter])}">`
+          : autoRatio(x) ? `<input id="a-v${i}" disabled placeholder="Calculated from cholesterol and HDL" value="${esc(old[x.Parameter])}">`
           : autoBmi(x) ? `<input id="a-v${i}" disabled placeholder="${hasH ? 'Calculated from weight and height' : 'Add height in Edit details'}" value="${esc(old[x.Parameter])}">`
           : `<input id="a-v${i}" data-g="${esc(g)}" data-p="${esc(x.Parameter)}" data-u="${esc(x.Unit)}" inputmode="decimal" value="${esc(old[x.Parameter])}">`}
         <div class="mute" style="font-size:14px">${esc(rt ? 'Normal: ' + rt : 'Normal range not set')}</div></div>`;
@@ -1385,7 +1389,7 @@ function tCycle() {
   const info = cycleInfo(list);
   const items = c => [['Edit', () => cycleForm(c)], ['Delete', () => confirmBox(`Move the period of ${fd(c.Start)} to the Trash?`, () => call('deleteCycle', [c.ID], 'Moved to Trash').then(render), 'Move to Trash'), true]];
   $('tab').innerHTML = `${remCard(p)}
-    <div class="card"><div class="sec-h"><h3>Cycle</h3><span class="grow"></span><button id="c-add">Add period</button></div>
+    <div class="card"><div class="sec-h two"><h3>Cycle</h3><span class="grow"></span><button class="out" id="c-many">Add many</button><button id="c-add">Add period</button></div>
       ${info.cycle ? `<div class="el">Next expected: <b>${esc(fd(info.next))}</b></div><div class="el">Average cycle: <b>${info.cycle} days</b></div>
         ${info.period ? `<div class="el">Average period: <b>${info.period} days</b></div>` : ''}`
         : `<p class="mute" style="margin:0">${list.length ? 'Add one more period to see the next expected date.' : 'No periods added.'}</p>`}
@@ -1393,8 +1397,45 @@ function tCycle() {
     ${list.length ? `<div class="card"><div class="sec-h"><h3>History</h3></div>${list.map(c => `<div class="li"><div class="grow"><b>${esc(fd(c.Start))}${c.End ? ' – ' + esc(fd(c.End)) : ''}</b>
       ${c.End || c.Note ? `<div class="mute" style="font-size:14px">${[c.End && (dayDiff(c.Start, c.End) + 1) + ' days', c.Note && esc(c.Note)].filter(Boolean).join(' · ')}</div>` : ''}</div>${dots('data-cm', c.ID)}</div>`).join('')}</div>` : ''}`;
   $('c-add').onclick = () => cycleForm();
+  $('c-many').onclick = manyForm;
   bindRem(p);
   bindMenus('data-cm', id => items(list.find(c => c.ID === id)));
+}
+// many periods at once: one per line, "07/01/2021" or "09/02/2021 - 13/02/2021"
+function readPeriods(text, have) {
+  const out = [], bad = [], seen = new Set(have);
+  text.split(/\n/).map(l => l.trim()).filter(Boolean).forEach(l => {
+    const m = l.match(/^(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})(?:\s*(?:-|–|to)\s*(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4}))?$/i);
+    const start = m && parseDate(m[1]), end = m && m[2] ? parseDate(m[2]) : '';
+    const real = d => d && ymd(new Date(d + 'T12:00')) === d;
+    if (!m || !real(start) || (m[2] && !real(end)) || (end && end < start)) return bad.push(l);
+    if (seen.has(start)) return out.push({ start, end, have: true });
+    seen.add(start); out.push({ start, end });
+  });
+  return { out, bad };
+}
+function manyForm() {
+  const have = S.cycles.filter(c => c.PatientID === V.pid).map(c => c.Start);
+  modal(`<h3>Add many periods</h3>
+    <div style="margin:14px 0"><label for="cm-text">Start dates, one per line *</label>
+      <textarea id="cm-text" rows="9" placeholder="07/01/2021\n09/02/2021 - 13/02/2021"></textarea>
+      <div id="cm-sum" class="mute" style="font-size:14px;margin-top:6px"></div></div>
+    <div class="row"><button class="out grow" id="cm-cancel">Cancel</button><button class="grow" id="cm-save" data-save>Save</button></div>`);
+  const sum = () => {
+    const r = readPeriods($('cm-text').value, have), n = r.out.filter(x => !x.have).length, old = r.out.length - n;
+    $('cm-sum').innerHTML = !r.out.length && !r.bad.length ? '' : [`<b>${n}</b> new period${n === 1 ? '' : 's'}`, old && `${old} already there`].filter(Boolean).join(' · ')
+      + (r.bad.length ? `<div class="prob" style="margin-top:4px">Not understood: ${r.bad.slice(0, 5).map(esc).join(', ')}${r.bad.length > 5 ? ' …' : ''}</div>` : '');
+    return r;
+  };
+  $('cm-text').oninput = sum; $('cm-text').focus();
+  $('cm-cancel').onclick = () => modal('');
+  $('cm-save').onclick = async () => {
+    const r = sum(), list = r.out.filter(x => !x.have).map(x => ({ start: x.start, end: x.end }));
+    if (r.bad.length) return toast('Fix the lines that are not understood.', true);
+    if (!list.length) return toast(r.out.length ? 'These dates are already there.' : 'Enter at least one date.', true);
+    await call('saveCycles', [V.pid, list], `${list.length} period${list.length === 1 ? '' : 's'} added`);
+    modal(''); render();
+  };
 }
 function cycleForm(c) {
   c = c || {};
@@ -1677,6 +1718,7 @@ function rSettings() {
     <div class="card eqb">
       <div class="sec-h"><h3>Import</h3><span class="btn file">Choose file<input id="i-file" type="file" accept=".xlsx,.xls,.csv" aria-label="Excel file"></span></div>
       <p class="mute" style="margin:0">Use the same Excel layout as Export.</p>
+      <button class="tlink sm" id="i-sample" style="margin:6px 0 0">Sample file</button>
       <div id="i-out"></div>
     </div>
     <div class="card eqb">
@@ -1700,6 +1742,27 @@ function rSettings() {
   bindMenus('data-tr', id => [['Delete forever', () => confirmBox('Delete this for good? It can’t be restored after this.', () => call('purgeItem', [id], 'Deleted for good').then(render), 'Delete forever'), true]]);
   $('b-now').onclick = () => call('backupNow', [], 'Backup done').then(render);
   $('i-file').onchange = ev => { const f = ev.target.files[0]; if (f) readImport(f); };
+  $('i-sample').onclick = sampleFile;
+}
+// an empty Excel to fill in: one sheet per test group, with the right columns (values worked out by the app are left out)
+async function sampleFile() {
+  try {
+    busy(true); await loadXLSX();
+    const wb = XLSX.utils.book_new(), T = templates(), used = {};
+    Object.keys(T).forEach(rep => {
+      const cols = T[rep].filter(x => !AUTO.includes(x.Parameter)).map(x => x.Unit ? `${x.Parameter} (${x.Unit})` : x.Parameter);
+      const ws = XLSX.utils.aoa_to_sheet([['Person', 'Date'].concat(cols, ['Note']), ['', 'dd/mm/yyyy']]);
+      ws['!cols'] = [{ wch: 20 }, { wch: 12 }].concat(cols.map(c => ({ wch: Math.max(10, Math.min(28, c.length + 2)) })), [{ wch: 30 }]);
+      let nm = rep.replace(/[\[\]\*\?\/\\:]/g, ' ').slice(0, 31) || 'Sheet', i = 2;
+      while (used[nm.toLowerCase()]) nm = nm.slice(0, 28) + ' ' + i++;
+      used[nm.toLowerCase()] = 1;
+      XLSX.utils.book_append_sheet(wb, ws, nm);
+    });
+    const blob = new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Family Care import sample.xlsx';
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) { toast(e.message || 'The sample file could not be made.', true); }
+  finally { busy(false); }
 }
 function equalBoxes() {
   const boxes = [...document.querySelectorAll('.eqb')];
@@ -1764,6 +1827,7 @@ async function readImport(file) {
       rows.slice(1).forEach((r, k) => {
         if (r.every(c => String(c).trim() === '')) return;
         const pat = String(r[pi]).trim(), d = parseDate(r[di]);
+        if (!pat && cols.every(c => String(r[c.i]).trim() === '')) return;   // the sample's hint row
         if (!pat) return problems.push(`${sn}, row ${k + 2}: no name, skipped.`);
         if (!d) return problems.push(`${sn}, row ${k + 2}: date “${r[di]}” not understood, skipped.`);
         const values = [];
@@ -1950,6 +2014,11 @@ const Demo = (() => {
       return all();
     },
     deleteTemplate(_, n) { admin(); D.templates = D.templates.filter(r => r.Report !== n); return all(); },
+    saveCycles(_, pid, list) {
+      const me = need(), p = wp(me, pid), have = new Set(D.cycles.filter(c => c.PatientID === pid && !c.DelID).map(c => c.Start));
+      let n = 0; list.forEach((c, i) => { if (have.has(c.start)) return; have.add(c.start); n++; D.cycles.push({ ID: 'C' + Date.now() + i, PatientID: pid, Patient: p.Name, Start: c.start, End: c.end || '', Note: '' }); });
+      return Object.assign(all(), { added: n });
+    },
     saveEntries(_, list) {
       const todo = list.filter(e => e.values.some(v => v.value !== '') || String(e.note || '').trim() || (e.files || []).length);
       if (!todo.length) fail('Enter at least one value, a note or a file.');
@@ -1958,11 +2027,13 @@ const Demo = (() => {
     },
     saveEntry(_, e) {
       const me = need(), p = wp(me, e.patientId);
-      let vals = e.values.filter(v => isNum(v.value) && v.parameter !== 'BMI' && v.parameter !== RATIO); const note = String(e.note || '').trim();
+      let vals = e.values.filter(v => isNum(v.value) && !AUTO.includes(v.parameter)); const note = String(e.note || '').trim();
       const bt = D.templates.find(t => t.Report === e.report && t.Parameter === 'BMI'), wv = vals.find(v => v.parameter === 'Weight');
       if (bt && wv && Number(p.Height) > 0) vals = vals.concat([{ parameter: 'BMI', value: Math.round(Number(wv.value) / Math.pow(p.Height / 100, 2) * 10) / 10, unit: bt.Unit }]);
       const rt = D.templates.find(t => t.Report === e.report && t.Parameter === RATIO), tc = vals.find(v => v.parameter === 'S. Cholesterol'), hd = vals.find(v => v.parameter === 'HDL');
       if (rt && tc && hd && Number(hd.value) > 0) vals = vals.concat([{ parameter: RATIO, value: Math.round(tc.value / hd.value * 100) / 100, unit: rt.Unit }]);
+      const at = D.templates.find(t => t.Report === e.report && t.Parameter === 'ANC'), wb = vals.find(v => v.parameter === 'Total WBC'), ne = vals.find(v => v.parameter === 'Neutrophils');
+      if (at && wb && ne) vals = vals.concat([{ parameter: 'ANC', value: Math.round(wb.value * ne.value / 100), unit: at.Unit }]);
       const nf = e.files || [];
       if (!vals.length && !note && !nf.length && !(e.entryId && (e.keep || []).length)) fail('Enter at least one value, a note or a file.');
       let kept = [];
